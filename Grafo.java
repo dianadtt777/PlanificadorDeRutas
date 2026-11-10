@@ -59,14 +59,8 @@ public class Grafo{
                 Vertice v2 = lado.obtVTerminal();
                 if (v == v1 || v == v2){
                     it.remove();
-                    if(esOrientado()){
-                        v1.decGradoExt();
-                        v2.decGradoInt();
-                    }
-                    else{
-                        v1.decGradoExt();
-                        v2.decGradoExt();
-                    }
+                    v1.decGradoExt();
+                    v2.decGradoInt();
                 }
             }
             vertices.remove(v);
@@ -128,14 +122,25 @@ public class Grafo{
             Vertice v1 = lado.obtVInicial();
             Vertice v2 = lado.obtVTerminal();
             if(v1 == inicial && v2 == terminal){
-                return false; 
+                lado.updateEstado(false);
+                return true;
             }
         }
+        return false;
     }
 
     public boolean abrirLado(Vertice inicial, Vertice terminal){
-        return true;
+        for (Lado lado : lados){
+            Vertice v1 = lado.obtVInicial();
+            Vertice v2 = lado.obtVTerminal();
+            if(v1 == inicial && v2 == terminal){
+                lado.updateEstado(true);
+                return true; 
+            }
+        }
+        return false;
     }
+
 
     // O(L)
     public Boolean sonAdyacentes(Vertice inicial, Vertice terminal){
@@ -186,6 +191,16 @@ public class Grafo{
             }
         }
         return 0;
+    }
+
+    public Vertice obtenerVerticePorId(String idString){
+        for(Vertice vertice : vertices){
+            String id = vertice.obtId();
+            if(id.equals(idString)){
+                return vertice; 
+            }
+        }
+        return null; 
     }
          
 }
