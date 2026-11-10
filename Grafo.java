@@ -76,7 +76,7 @@ public class Grafo{
     }
 
     // O(V + L)
-    public void agregarLado(Vertice inicial, Vertice terminal){
+    public void agregarLado(Vertice inicial, Vertice terminal, double distancia, double tiempo, double costo){
         if (!vertices.contains(inicial) || !vertices.contains(terminal)){
             return; 
         } 
@@ -89,31 +89,19 @@ public class Grafo{
             Vertice v1 = lado.obtVInicial();
             Vertice v2 = lado.obtVTerminal();
            
-
-            if (esOrientado()){
-                if (inicial == v1 && terminal == v2){
-                    return;
-                }
-            }
-
-            else{
-                if ((inicial == v1 && terminal == v2) || (inicial == v2 && terminal == v1)){
-                    return;
-                }
+            if (inicial == v1 && terminal == v2){
+                return;
             }
         }
 
         Lado nuevoLado = new Lado(inicial, terminal);
+        nuevoLado.updateDistancia(distancia);
+        nuevoLado.updateTiempo(tiempo);
+        nuevoLado.updateCosto(costo);
         lados.add(nuevoLado);
 
-        if (esOrientado()){
-            inicial.incGradoExt();
-            terminal.incGradoInt();
-        }
-        else{
-            inicial.incGradoExt();
-            terminal.incGradoExt();
-        }
+        inicial.incGradoExt();
+        terminal.incGradoInt();
     }
 
     // O(L)
@@ -125,25 +113,28 @@ public class Grafo{
 
             Vertice v1 = lado.obtVInicial();
             Vertice v2 = lado.obtVTerminal();
-            if (esOrientado()){
-                if(v1 == inicial && v2 == terminal){
-                    it.remove();
-                    v1.decGradoExt();
-                    v2.decGradoInt();
-                    return true;
-                }
+            if(v1 == inicial && v2 == terminal){
+                it.remove();
+                v1.decGradoExt();
+                v2.decGradoInt();
+                return true;
             }
-            else {
-                if ((inicial == v1 && terminal == v2) || (inicial == v2 && terminal == v1)){
-                    it.remove();
-                    v1.decGradoExt();
-                    v2.decGradoExt();
-                    return true; 
-                }
-            }
-            
         }
         return false; 
+    }
+
+    public boolean cerrarLado(Vertice inicial, Vertice terminal){
+        for (Lado lado : lados){
+            Vertice v1 = lado.obtVInicial();
+            Vertice v2 = lado.obtVTerminal();
+            if(v1 == inicial && v2 == terminal){
+                return false; 
+            }
+        }
+    }
+
+    public boolean abrirLado(Vertice inicial, Vertice terminal){
+        return true;
     }
 
     // O(L)
