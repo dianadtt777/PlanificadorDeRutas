@@ -202,6 +202,17 @@ public class Grafo{
         }
         return null; 
     }
+
+    public Lado obtenerLado(Vertice inicial, Vertice terminal){
+        for(Lado lado : lados){
+            Vertice v1 = lado.obtVInicial();
+            Vertice v2 = lado.obtVTerminal();
+            if(v1 == inicial && v2 == terminal){
+                return lado;
+            }
+        }
+        return null; 
+    }
          
 }
 
