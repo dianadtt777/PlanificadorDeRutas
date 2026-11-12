@@ -1,3 +1,4 @@
+origen,destino,distancia,tiempo,costo
 V1,V15,0.593,1.19,0.95
 V15,V1,0.593,1.19,0.95
 V14,V15,1.088,2.18,1.74
