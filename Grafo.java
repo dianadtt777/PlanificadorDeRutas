@@ -1,5 +1,10 @@
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 
 public class Grafo{
@@ -12,6 +17,53 @@ public class Grafo{
         this.orientado = orientado;
         this.vertices = new ArrayList<>();
         this.lados = new ArrayList<>();
+    }
+
+    public boolean cargarVertices(String ruta){
+        try(BufferedReader lector = Files.newBufferedReader(
+            Paths.get(ruta), StandardCharsets.UTF_8)){
+
+            String encabezado = lector.readLine();
+            String linea;
+            while((linea = lector.readLine()) != null){
+                String[] campos = linea.split(",");
+                Double latitud = Double.parseDouble(campos[2]);
+                Double longitud = Double.parseDouble(campos[3]);
+                Vertice nuevoVertice = new Vertice(campos[0], campos[1], latitud, longitud, campos[4]);
+                agregarVertice(nuevoVertice);
+            }
+        } catch (IOException e){
+            System.out.println("Error al leer vertices.csv: " + e.getMessage());
+            return false;
+        }
+
+        return true; 
+    }
+
+    public boolean cargarLados(String ruta){
+        try(BufferedReader lector = Files.newBufferedReader(
+            Paths.get(ruta), StandardCharsets.UTF_8)){
+            String encabezado = lector.readLine();
+            String linea; 
+            while((linea = lector.readLine()) != null){
+                String[] campos = linea.split(",");
+                // origen, destino, distancia, tiempo, costo
+                Double distancia = Double.parseDouble(campos[2]);
+                Double tiempo = Double.parseDouble(campos[3]);
+                Double costo = Double.parseDouble(campos[4]);
+                Vertice origen = obtenerVerticePorId(campos[0]);
+                Vertice destino = obtenerVerticePorId(campos[1]);
+                if(origen == null || destino == null){
+                    System.out.println("Error: Vertice no encontrado.");
+                    return false; 
+                }
+                agregarLado(origen, destino, distancia, tiempo, costo);
+            }
+        } catch (IOException e){
+            System.out.println("Error al leer lados.csv: " + e.getMessage());
+            return false; 
+        }
+        return true;
     }
 
     // O(V): donde V representa la cantidad de vértices
@@ -212,6 +264,14 @@ public class Grafo{
             }
         }
         return null; 
+    }
+
+    public int obtenerCantidadVertices(){
+        return vertices.size();
+    }
+
+    public int obtenerCantidadLados(){
+        return lados.size();
     }
          
 }
