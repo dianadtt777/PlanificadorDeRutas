@@ -28,9 +28,10 @@ public class Main {
 
         ArrayList<Vertice> busquedaAnchura2 = buscador.bfs(V3, V3);
 
-        System.out.println(busquedaAnchura);
-        System.out.println(busquedaAnchura2);
-
+        for (Vertice v : busquedaAnchura) {
+            System.out.print(v.obtId() + " -> ");
+        }
+        System.out.println("FIN");
 
     }
 }

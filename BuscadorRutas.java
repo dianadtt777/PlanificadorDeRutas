@@ -22,10 +22,6 @@ public class BuscadorRutas{
         String destinoId = destino.obtId();
         Vertice vertice = grafo.obtenerVerticePorId(origenId);
         Vertice vertice2 = grafo.obtenerVerticePorId(destinoId);
-        System.out.println(vertice.obtId());
-        System.out.println(origen.obtId());
-        System.out.println(vertice2.obtId());
-        System.out.println(destino.obtId());
         if (vertice == origen && vertice2 == destino){
             visitados.add(origen);
             pendiente.add(origen);
@@ -43,11 +39,6 @@ public class BuscadorRutas{
                 break; 
             }
             ArrayList<Lado> ladosSalientes = grafo.obtenerLadosSalientes(actual);
-            System.out.println("Vertice actual: " + actual.obtId());
-            System.out.println("Cantidad de lados salientes: " + ladosSalientes.size());
-            for(Lado lado : ladosSalientes){
-                System.out.println("Destino del lado: " + lado.obtVTerminal().obtId());
-            }
             for(Lado lado : ladosSalientes){
                 Vertice terminal = lado.obtVTerminal();
                 if(visitados.contains(terminal)){
