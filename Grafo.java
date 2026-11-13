@@ -273,6 +273,18 @@ public class Grafo{
     public int obtenerCantidadLados(){
         return lados.size();
     }
+
+    public ArrayList<Lado> obtenerLadosSalientes(Vertice actual){
+        ArrayList<Lado> salientes = new ArrayList<>();
+
+        for(Lado lado : lados){
+            if(lado.obtVInicial() == actual && lado.obtEstado()){
+                salientes.add(lado);
+            }
+        }
+        return salientes;
+    }
+    
          
 }
 

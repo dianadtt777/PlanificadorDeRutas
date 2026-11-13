@@ -3,7 +3,7 @@ import java.util.LinkedList;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.ArrayList;
-import java.util.Map;
+import java.util.Collections;
 import java.util.HashMap; 
 
 public class BuscadorRutas{
@@ -22,28 +22,55 @@ public class BuscadorRutas{
         String destinoId = destino.obtId();
         Vertice vertice = grafo.obtenerVerticePorId(origenId);
         Vertice vertice2 = grafo.obtenerVerticePorId(destinoId);
+        System.out.println(vertice.obtId());
+        System.out.println(origen.obtId());
+        System.out.println(vertice2.obtId());
+        System.out.println(destino.obtId());
         if (vertice == origen && vertice2 == destino){
             visitados.add(origen);
             pendiente.add(origen);
         }
         else{
-            return null; 
+            return ruta; 
         }
 
+        boolean encontrado = false; 
 
         while(!pendiente.isEmpty()){
             Vertice actual = pendiente.poll();
             if(actual == destino){
+                encontrado = true;
                 break; 
             }
             ArrayList<Lado> ladosSalientes = grafo.obtenerLadosSalientes(actual);
+            System.out.println("Vertice actual: " + actual.obtId());
+            System.out.println("Cantidad de lados salientes: " + ladosSalientes.size());
+            for(Lado lado : ladosSalientes){
+                System.out.println("Destino del lado: " + lado.obtVTerminal().obtId());
+            }
             for(Lado lado : ladosSalientes){
                 Vertice terminal = lado.obtVTerminal();
                 if(visitados.contains(terminal)){
                     continue; 
                 }
+                camino.put(terminal, actual);
+                visitados.add(terminal);
+                pendiente.add(terminal);
             }
         }
+        if(! encontrado){
+            return ruta; 
+        }
+
+        Vertice actual = destino;
+        while(actual != origen){
+            ruta.add(actual);
+            Vertice padre = camino.get(actual);
+            actual = padre; 
+        }
+        ruta.add(origen);
+        Collections.reverse(ruta);
+
 
         return ruta; 
     }

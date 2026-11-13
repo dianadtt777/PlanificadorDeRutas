@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 public class Main {
     public static void main(String[] args) {
 
@@ -15,5 +16,21 @@ public class Main {
 
         System.out.println("Cantidad de lados: " + grafo.obtenerCantidadLados());
 
-        BuscadorRutas buscador = new BuscadorRutas(grafo);    }
+        BuscadorRutas buscador = new BuscadorRutas(grafo); 
+        
+        Vertice V1 = grafo.obtenerVerticePorId( "V1");
+
+        Vertice V5 = grafo.obtenerVerticePorId("V5");
+
+        Vertice V3 = grafo.obtenerVerticePorId("V3");
+
+        ArrayList<Vertice> busquedaAnchura = buscador.bfs(V1, V5);
+
+        ArrayList<Vertice> busquedaAnchura2 = buscador.bfs(V3, V3);
+
+        System.out.println(busquedaAnchura);
+        System.out.println(busquedaAnchura2);
+
+
+    }
 }
