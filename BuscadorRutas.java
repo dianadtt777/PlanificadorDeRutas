@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap; 
+import java.util.Stack;
 
 public class BuscadorRutas{
     private Grafo grafo;
@@ -64,6 +65,32 @@ public class BuscadorRutas{
 
 
         return ruta; 
+    }
+
+    public ArrayList<Vertice> dfs(Vertice origen, Vertice destino){
+        ArrayList<Vertice> ruta = new ArrayList<Vertice>();
+        Stack<Vertice> pendiente = new Stack<Vertice>();
+        Set<Vertice> visitados = new HashSet<>();
+        HashMap<Vertice, Vertice> camino = new HashMap<>();
+        String origenId = origen.obtId();
+        String destinoId = destino.obtId();
+        Vertice vertice = grafo.obtenerVerticePorId(origenId);
+        Vertice vertice2 = grafo.obtenerVerticePorId(destinoId);
+        if(vertice == origen && vertice2 == destino){
+            visitados.add(origen);
+            pendiente.push(origen);
+        }
+        else{
+            return ruta;
+        }
+
+        while(!pendiente.isEmpty()){
+            Vertice actual = pendiente.poll();
+            if(actual == destino){
+                
+            }
+        }
+        return ruta;
     }
 
 }
