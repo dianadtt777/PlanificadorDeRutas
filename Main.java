@@ -14,5 +14,6 @@ public class Main {
         System.out.println("Carga exitosa: " + resultado2);
 
         System.out.println("Cantidad de lados: " + grafo.obtenerCantidadLados());
-    }
+
+        BuscadorRutas buscador = new BuscadorRutas(grafo);    }
 }
