@@ -1,5 +1,4 @@
 
-import com.mycompany.grafosplanificador.BuscadorRutas.CriterioRuta;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -13,7 +12,7 @@ public class Menu {
     // Variables para recordar la última consulta (Punto 7)
     private Vertice ultimoOrigen;
     private Vertice ultimoDestino;
-    private CriterioRuta ultimoCriterio;
+    private BuscadorRutas.CriterioRuta ultimoCriterio;
 
     public Menu(Grafo grafo) {
         this.grafo = grafo;
@@ -43,10 +42,10 @@ public class Menu {
                     buscarInterseccion();
                     break;
                 case 3:
-                    calcularRutaPorCriterio(CriterioRuta.DISTANCIA, "MÁS CORTA (DISTANCIA)");
+                    calcularRutaPorCriterio(BuscadorRutas.CriterioRuta.DISTANCIA, "MÁS CORTA (DISTANCIA)");
                     break;
                 case 4:
-                    calcularRutaPorCriterio(CriterioRuta.TIEMPO, "MÁS RÁPIDA (TIEMPO)");
+                    calcularRutaPorCriterio(BuscadorRutas.CriterioRuta.TIEMPO, "MÁS RÁPIDA (TIEMPO)");
                     break;
                 case 5:
                     calcularRutaMenosTransbordos();
@@ -126,7 +125,7 @@ public class Menu {
     }
 
     // --- PUNTOS 3 y 4: Ruta más corta por distancia / más rápida por tiempo ---
-    private void calcularRutaPorCriterio(CriterioRuta criterio, String titulo) {
+    private void calcularRutaPorCriterio(BuscadorRutas.CriterioRuta criterio, String titulo) {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
@@ -196,7 +195,7 @@ public class Menu {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
-        CriterioRuta criterio = solicitarCriterio();
+        BuscadorRutas.CriterioRuta criterio = solicitarCriterio();
         if (criterio == null) return;
 
         System.out.println("Recalculando ruta de " + nodos[0].obtId() + " a " + nodos[1].obtId()
@@ -211,7 +210,7 @@ public class Menu {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
-        CriterioRuta criterio = solicitarCriterio();
+        BuscadorRutas.CriterioRuta criterio = solicitarCriterio();
         if (criterio == null) return;
 
         ArrayList<ArrayList<Vertice>> alternativas = buscador.obtenerRutasAlternativas(nodos[0], nodos[1], criterio);
@@ -291,7 +290,7 @@ public class Menu {
         return new Vertice[]{origen, destino};
     }
 
-    private CriterioRuta solicitarCriterio() {
+    private BuscadorRutas.CriterioRuta solicitarCriterio() {
         while (true) {
             System.out.print("Criterio (1 = Distancia, 2 = Tiempo, 3 = Costo, 0 = Volver al menú): ");
             String op = scanner.nextLine().trim();
@@ -299,11 +298,11 @@ public class Menu {
                 case "0":
                     return null;
                 case "1":
-                    return CriterioRuta.DISTANCIA;
+                    return BuscadorRutas.CriterioRuta.DISTANCIA;
                 case "2":
-                    return CriterioRuta.TIEMPO;
+                    return BuscadorRutas.CriterioRuta.TIEMPO;
                 case "3":
-                    return CriterioRuta.COSTO;
+                    return BuscadorRutas.CriterioRuta.COSTO;
                 default:
                     System.out.println("Criterio no válido. Elige 1, 2, 3 o 0.");
             }
