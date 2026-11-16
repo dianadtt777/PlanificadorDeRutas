@@ -1,4 +1,3 @@
-package com.mycompany.grafosplanificador;
 
 import java.util.ArrayList;
 

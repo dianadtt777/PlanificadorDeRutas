@@ -254,6 +254,12 @@ public class Grafo{
         }
         return null; 
     }
+    
+    public ArrayList<Vertice> obtenerVertices() {
+        
+    return vertices;
+    
+    }
 
     public Lado obtenerLado(Vertice inicial, Vertice terminal){
         for(Lado lado : lados){

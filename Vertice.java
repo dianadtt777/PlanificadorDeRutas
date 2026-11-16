@@ -1,3 +1,4 @@
+package com.mycompany.grafosplanificador;
 public class Vertice{
     private String id;
     private String nombre;

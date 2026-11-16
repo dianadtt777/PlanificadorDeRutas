@@ -1,3 +1,4 @@
+package com.mycompany.grafosplanificador;
 public class Lado{
     private Vertice vInicial;
     private Vertice vTerminal;
@@ -5,6 +6,7 @@ public class Lado{
     private double tiempo;
     private double costo;
     private boolean estado;
+    
 
     // O(1)
     public Lado(Vertice inicial, Vertice terminal){
