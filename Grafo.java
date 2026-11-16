@@ -284,7 +284,10 @@ public class Grafo{
         }
         return salientes;
     }
-    
-         
+
+    public ArrayList<Vertice> obtenerVertices(){
+        return new ArrayList<>(vertices);
+    }
+          
 }
 
