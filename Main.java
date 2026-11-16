@@ -1,7 +1,5 @@
 
 
-package com.mycompany.grafosplanificador;
-
 public class Main {
     public static void main(String[] args) {
         // Indica true si tu grafo es dirigido o false si es no dirigido
