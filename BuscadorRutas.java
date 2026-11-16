@@ -84,12 +84,36 @@ public class BuscadorRutas{
             return ruta;
         }
 
+        boolean encontrado = false;
         while(!pendiente.isEmpty()){
-            Vertice actual = pendiente.poll();
+            Vertice actual = pendiente.pop();
             if(actual == destino){
-                
+                encontrado = true; 
+                break;
+            }
+            ArrayList<Lado> ladosSalientes = grafo.obtenerLadosSalientes(actual);
+            for (Lado lado : ladosSalientes){
+                Vertice terminal = lado.obtVTerminal();
+                if(visitados.contains(terminal)){
+                    continue;
+                }
+                camino.put(terminal, actual);
+                visitados.add(terminal);
+                pendiente.add(terminal);
             }
         }
+        if (! encontrado){
+            return ruta;
+        }
+        Vertice actualdfs = destino;
+        while(actualdfs != origen){
+            ruta.add(actualdfs);
+            Vertice padre = camino.get(actualdfs);
+            actualdfs = padre;
+        }
+
+        ruta.add(origen);
+        Collections.reverse(ruta);
         return ruta;
     }
 

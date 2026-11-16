@@ -22,15 +22,18 @@ public class Main {
 
         Vertice V5 = grafo.obtenerVerticePorId("V5");
 
-        Vertice V3 = grafo.obtenerVerticePorId("V3");
-
         ArrayList<Vertice> busquedaAnchura = buscador.bfs(V1, V5);
-
-        ArrayList<Vertice> busquedaAnchura2 = buscador.bfs(V3, V3);
 
         for (Vertice v : busquedaAnchura) {
             System.out.print(v.obtId() + " -> ");
         }
+        System.out.println(" ");
+
+        ArrayList<Vertice> busquedaProfundidad = buscador.dfs(V1, V5);
+        for(Vertice v : busquedaProfundidad){
+            System.out.print(v.obtId() + " -> ");
+        }
+
         System.out.println("FIN");
 
     }
