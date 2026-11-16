@@ -1,5 +1,6 @@
 import java.util.Queue;
 import java.util.LinkedList;
+import java.util.PriorityQueue;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.ArrayList;
@@ -114,6 +115,38 @@ public class BuscadorRutas{
 
         ruta.add(origen);
         Collections.reverse(ruta);
+        return ruta;
+    }
+
+    public ArrayList<Vertice> dijkstra(Vertice origen, Vertice destino){
+        ArrayList<Vertice> ruta = new ArrayList<>();
+        HashMap<Vertice, Double> distancias = new HashMap<>();
+        HashMap<Vertice, Vertice> camino = new HashMap<>();
+        PriorityQueue<Vertice> pendientes = new PriorityQueue<>(
+            (v1, v2) -> Double.compare(distancias.get(v1), distancias.get(v2))
+        );
+
+        distancias.put(origen, 0.0d); 
+        for(Vertice vertice : grafo.obtenerVertices()){
+            distancias.put(vertice, Double.POSITIVE_INFINITY);
+        }
+
+        pendientes.add(origen);
+
+        while(!pendientes.isEmpty()){
+            Vertice actual = pendientes.poll();
+            for(Lado lado : grafo.obtenerLadosSalientes(actual)){
+                Vertice vecino = lado.obtVTerminal();
+                Double distancia = distancias.get(actual);
+                Double pesoLado = lado.obtDistancia();
+                Double nuevaDistancia = distancia + pesoLado;
+                if(nuevaDistancia < distancias.get(vecino)){
+
+                }
+            }
+
+        }
+
         return ruta;
     }
 

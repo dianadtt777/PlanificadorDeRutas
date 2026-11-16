@@ -27,7 +27,7 @@ public class Main {
         for (Vertice v : busquedaAnchura) {
             System.out.print(v.obtId() + " -> ");
         }
-        System.out.println(" ");
+        System.out.println("FIN");
 
         ArrayList<Vertice> busquedaProfundidad = buscador.dfs(V1, V5);
         for(Vertice v : busquedaProfundidad){
