@@ -33,7 +33,7 @@ public class GestorTraficoEnVivo {
             if (!activo) return;
 
             synchronized (grafo) {
-                // 1. Alterar aleatoriamente los tiempos de los lados (simulando tráfico)
+                // Alterar aleatoriamente los tiempos de los lados simulando tráfico
                 for (Vertice v : grafo.obtenerVertices()) {
                     for (Lado lado : grafo.obtenerLadosSalientes(v)) {
                         // Factor de congestión entre 1.0 (fluido) y 3.0 (congestionado)
@@ -46,7 +46,7 @@ public class GestorTraficoEnVivo {
 
             System.out.println("\n[ALERTA DE TRÁFICO]: Se han detectado congestiones en la red vial.");
 
-            // 2. Recalcular automáticamente la ruta óptima en tiempo real
+            // Recalcular automáticamente la ruta óptima en tiempo real
             if (origen != null && destino != null) {
                 ArrayList<Vertice> nuevaRuta = buscador.dijkstra(origen, destino, CriterioRuta.TIEMPO);
                 System.out.print("Ruta óptima recalculada por TIEMPO: ");
