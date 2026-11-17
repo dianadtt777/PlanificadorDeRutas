@@ -1,4 +1,3 @@
-package com.mycompany.grafosplanificador;
 
 import com.mycompany.grafosplanificador.BuscadorRutas.CriterioRuta;
 import java.util.ArrayList;
