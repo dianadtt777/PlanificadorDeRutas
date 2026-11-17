@@ -1,4 +1,3 @@
-package com.mycompany.grafosplanificador;
 public class Lado{
     private Vertice vInicial;
     private Vertice vTerminal;

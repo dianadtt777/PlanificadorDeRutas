@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.io.BufferedReader;
@@ -290,10 +291,9 @@ public class Grafo{
         }
         return salientes;
     }
-
-    public ArrayList<Vertice> obtenerVertices(){
-        return new ArrayList<>(vertices);
-    }
-          
+    
+    public synchronized ArrayList<Lado> obtenerLadosSalientesSeguro(Vertice actual) {
+        return obtenerLadosSalientes(actual);
+    }     
 }
 

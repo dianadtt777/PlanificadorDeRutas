@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -9,15 +8,17 @@ public class Menu {
     private ComparadorRendimiento comparador;
     private Scanner scanner;
 
-    // Variables para recordar la última consulta (Punto 7)
     private Vertice ultimoOrigen;
     private Vertice ultimoDestino;
     private BuscadorRutas.CriterioRuta ultimoCriterio;
+
+    private GestorTraficoEnVivo gestorTrafico;
 
     public Menu(Grafo grafo) {
         this.grafo = grafo;
         this.buscador = new BuscadorRutas(grafo);
         this.comparador = new ComparadorRendimiento(buscador);
+        this.gestorTrafico = new GestorTraficoEnVivo(grafo, buscador);
         this.scanner = new Scanner(System.in);
     }
 
@@ -65,6 +66,9 @@ public class Menu {
                 case 10:
                     compararRendimientoAlgoritmos();
                     break;
+                case 11:
+                    gestionarTraficoEnVivo();
+                    break;
                 case 0:
                     System.out.println("Saliendo del planificador de rutas...");
                     break;
@@ -88,6 +92,8 @@ public class Menu {
         System.out.println("8.  Mostrar rutas alternativas");
         System.out.println("9.  Detectar zonas aisladas en la red");
         System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
+        System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
+        System.out.println("11. Simular tráfico en tiempo real y rutas dinámicas");
         System.out.println("0.  Salir");
         System.out.print("Selecciona una opción: ");
     }
@@ -255,10 +261,7 @@ public class Menu {
         comparador.ejecutarComparacion(nodos[0], nodos[1]);
     }
 
-    // =========================================================================
-    // MÉTODOS AUXILIARES CÍCLICOS (MANTIENEN AL USUARIO EN LA OPCIÓN ACTIVA)
-    // =========================================================================
-
+   
     private Vertice solicitarVertice(String mensaje) {
         while (true) {
             System.out.print(mensaje + " (o '0' para volver al menú): ");
@@ -335,4 +338,38 @@ public class Menu {
         System.out.printf("Resumen: %.2f km | %.2f min | %d transbordos/tramos%n",
                 distanciaTotal, tiempoTotal, ruta.size() - 1);
     }
+    
+        // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
+    private void gestionarTraficoEnVivo() {
+        if (grafo.obtenerVertices().isEmpty()) {
+            System.out.println("Primero debes cargar la red vial (Opción 1).");
+            return;
+        }
+
+        if (gestorTrafico.estaActivo()) {
+            System.out.print("La simulación está activa. ¿Deseas detenerla? (1 = Sí, 0 = No): ");
+            String op = scanner.nextLine().trim();
+            if (op.equals("1")) {
+                gestorTrafico.detenerSimulacion();
+            }
+            return;
+        }
+
+        Vertice[] nodos = solicitarOrigenDestino();
+        if (nodos == null) return;
+
+        System.out.print("Ingresa el intervalo en segundos para actualizar el tráfico (ej. 5): ");
+        int intervalo;
+        try {
+            intervalo = Integer.parseInt(scanner.nextLine().trim());
+            if (intervalo <= 0) intervalo = 5;
+        } catch (NumberFormatException e) {
+            intervalo = 5;
+        }
+
+        gestorTrafico.iniciarSimulacion(nodos[0], nodos[1], intervalo);
+        System.out.println("Simulación ejecutándose en segundo plano. Puedes seguir usando el menú y verás las alertas de recálculo.");
+    }
+
+    
 }
