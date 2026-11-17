@@ -10,7 +10,6 @@ public class Menu {
     private ComparadorRendimiento comparador;
     private Scanner scanner;
 
-    // Variables para recordar la última consulta (Punto 7)
     private Vertice ultimoOrigen;
     private Vertice ultimoDestino;
     private CriterioRuta ultimoCriterio;
@@ -264,10 +263,7 @@ public class Menu {
         comparador.ejecutarComparacion(nodos[0], nodos[1]);
     }
 
-    // =========================================================================
-    // MÉTODOS AUXILIARES CÍCLICOS (MANTIENEN AL USUARIO EN LA OPCIÓN ACTIVA)
-    // =========================================================================
-
+   
     private Vertice solicitarVertice(String mensaje) {
         while (true) {
             System.out.print(mensaje + " (o '0' para volver al menú): ");
@@ -345,8 +341,7 @@ public class Menu {
                 distanciaTotal, tiempoTotal, ruta.size() - 1);
     }
     
-    
-        // --- SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
+        // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
     private void gestionarTraficoEnVivo() {
         if (grafo.obtenerVertices().isEmpty()) {
             System.out.println("Primero debes cargar la red vial (Opción 1).");
