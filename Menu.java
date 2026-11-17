@@ -1,4 +1,6 @@
+package com.mycompany.grafosplanificador;
 
+import com.mycompany.grafosplanificador.BuscadorRutas.CriterioRuta;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -12,12 +14,15 @@ public class Menu {
     // Variables para recordar la última consulta (Punto 7)
     private Vertice ultimoOrigen;
     private Vertice ultimoDestino;
-    private BuscadorRutas.CriterioRuta ultimoCriterio;
+    private CriterioRuta ultimoCriterio;
+
+    private GestorTraficoEnVivo gestorTrafico;
 
     public Menu(Grafo grafo) {
         this.grafo = grafo;
         this.buscador = new BuscadorRutas(grafo);
         this.comparador = new ComparadorRendimiento(buscador);
+        this.gestorTrafico = new GestorTraficoEnVivo(grafo, buscador);
         this.scanner = new Scanner(System.in);
     }
 
@@ -42,10 +47,10 @@ public class Menu {
                     buscarInterseccion();
                     break;
                 case 3:
-                    calcularRutaPorCriterio(BuscadorRutas.CriterioRuta.DISTANCIA, "MÁS CORTA (DISTANCIA)");
+                    calcularRutaPorCriterio(CriterioRuta.DISTANCIA, "MÁS CORTA (DISTANCIA)");
                     break;
                 case 4:
-                    calcularRutaPorCriterio(BuscadorRutas.CriterioRuta.TIEMPO, "MÁS RÁPIDA (TIEMPO)");
+                    calcularRutaPorCriterio(CriterioRuta.TIEMPO, "MÁS RÁPIDA (TIEMPO)");
                     break;
                 case 5:
                     calcularRutaMenosTransbordos();
@@ -64,6 +69,9 @@ public class Menu {
                     break;
                 case 10:
                     compararRendimientoAlgoritmos();
+                    break;
+                case 11:
+                    gestionarTraficoEnVivo();
                     break;
                 case 0:
                     System.out.println("Saliendo del planificador de rutas...");
@@ -88,6 +96,8 @@ public class Menu {
         System.out.println("8.  Mostrar rutas alternativas");
         System.out.println("9.  Detectar zonas aisladas en la red");
         System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
+        System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
+        System.out.println("11. Simular tráfico en tiempo real y rutas dinámicas");
         System.out.println("0.  Salir");
         System.out.print("Selecciona una opción: ");
     }
@@ -125,7 +135,7 @@ public class Menu {
     }
 
     // --- PUNTOS 3 y 4: Ruta más corta por distancia / más rápida por tiempo ---
-    private void calcularRutaPorCriterio(BuscadorRutas.CriterioRuta criterio, String titulo) {
+    private void calcularRutaPorCriterio(CriterioRuta criterio, String titulo) {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
@@ -195,7 +205,7 @@ public class Menu {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
-        BuscadorRutas.CriterioRuta criterio = solicitarCriterio();
+        CriterioRuta criterio = solicitarCriterio();
         if (criterio == null) return;
 
         System.out.println("Recalculando ruta de " + nodos[0].obtId() + " a " + nodos[1].obtId()
@@ -210,7 +220,7 @@ public class Menu {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
-        BuscadorRutas.CriterioRuta criterio = solicitarCriterio();
+        CriterioRuta criterio = solicitarCriterio();
         if (criterio == null) return;
 
         ArrayList<ArrayList<Vertice>> alternativas = buscador.obtenerRutasAlternativas(nodos[0], nodos[1], criterio);
@@ -290,7 +300,7 @@ public class Menu {
         return new Vertice[]{origen, destino};
     }
 
-    private BuscadorRutas.CriterioRuta solicitarCriterio() {
+    private CriterioRuta solicitarCriterio() {
         while (true) {
             System.out.print("Criterio (1 = Distancia, 2 = Tiempo, 3 = Costo, 0 = Volver al menú): ");
             String op = scanner.nextLine().trim();
@@ -298,11 +308,11 @@ public class Menu {
                 case "0":
                     return null;
                 case "1":
-                    return BuscadorRutas.CriterioRuta.DISTANCIA;
+                    return CriterioRuta.DISTANCIA;
                 case "2":
-                    return BuscadorRutas.CriterioRuta.TIEMPO;
+                    return CriterioRuta.TIEMPO;
                 case "3":
-                    return BuscadorRutas.CriterioRuta.COSTO;
+                    return CriterioRuta.COSTO;
                 default:
                     System.out.println("Criterio no válido. Elige 1, 2, 3 o 0.");
             }
@@ -335,4 +345,39 @@ public class Menu {
         System.out.printf("Resumen: %.2f km | %.2f min | %d transbordos/tramos%n",
                 distanciaTotal, tiempoTotal, ruta.size() - 1);
     }
+    
+    
+        // --- SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
+    private void gestionarTraficoEnVivo() {
+        if (grafo.obtenerVertices().isEmpty()) {
+            System.out.println("Primero debes cargar la red vial (Opción 1).");
+            return;
+        }
+
+        if (gestorTrafico.estaActivo()) {
+            System.out.print("La simulación está activa. ¿Deseas detenerla? (1 = Sí, 0 = No): ");
+            String op = scanner.nextLine().trim();
+            if (op.equals("1")) {
+                gestorTrafico.detenerSimulacion();
+            }
+            return;
+        }
+
+        Vertice[] nodos = solicitarOrigenDestino();
+        if (nodos == null) return;
+
+        System.out.print("Ingresa el intervalo en segundos para actualizar el tráfico (ej. 5): ");
+        int intervalo;
+        try {
+            intervalo = Integer.parseInt(scanner.nextLine().trim());
+            if (intervalo <= 0) intervalo = 5;
+        } catch (NumberFormatException e) {
+            intervalo = 5;
+        }
+
+        gestorTrafico.iniciarSimulacion(nodos[0], nodos[1], intervalo);
+        System.out.println("Simulación ejecutándose en segundo plano. Puedes seguir usando el menú y verás las alertas de recálculo.");
+    }
+
+    
 }
