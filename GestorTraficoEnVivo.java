@@ -47,7 +47,7 @@ public class GestorTraficoEnVivo {
 
             // Recalcular automáticamente la ruta óptima en tiempo real
             if (origen != null && destino != null) {
-                ArrayList<Vertice> nuevaRuta = buscador.dijkstra(origen, destino, CriterioRuta.TIEMPO);
+                ArrayList<Vertice> nuevaRuta = buscador.dijkstra(origen, destino, BuscadorRutas.CriterioRuta.TIEMPO);
                 System.out.print("Ruta óptima recalculada por TIEMPO: ");
                 for (int i = 0; i < nuevaRuta.size(); i++) {
                     System.out.print(nuevaRuta.get(i).obtId() + (i < nuevaRuta.size() - 1 ? " -> " : ""));
