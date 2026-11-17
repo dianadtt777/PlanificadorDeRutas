@@ -1,5 +1,3 @@
-
-import com.mycompany.grafosplanificador.BuscadorRutas.CriterioRuta;
 import java.util.ArrayList;
 import java.util.Scanner;
 
