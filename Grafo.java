@@ -1,5 +1,7 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,77 +20,233 @@ public class Grafo {
         this.lados = new ArrayList<>();
     }
 
+
     public boolean cargarVertices(String ruta) {
+        ArrayList<Vertice> nuevosVertices = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+
         try (BufferedReader lector = Files.newBufferedReader(
                 Paths.get(ruta), StandardCharsets.UTF_8)) {
 
-            lector.readLine(); // Saltar encabezado
+            String encabezado = lector.readLine();
+
+            if (encabezado == null) {
+                System.out.println("Error: El archivo de vértices está vacío.");
+                return false;
+            }
+
             String linea;
+            int numeroLinea = 1;
 
             while ((linea = lector.readLine()) != null) {
-                String[] campos = linea.split(",", -1);
+                numeroLinea++;
 
-                if (campos.length < 5) {
-                    System.out.println("Fila incompleta: " + linea);
+                if (linea.isBlank()) {
                     continue;
                 }
 
-                Double latitud = Double.parseDouble(campos[2]);
-                Double longitud = Double.parseDouble(campos[3]);
+                String[] campos = linea.split(",", -1);
 
-                Vertice nuevoVertice = new Vertice(
-                    campos[0], campos[1], latitud, longitud, campos[4]
+                if (campos.length < 5) {
+                    System.out.println("Fila incompleta en línea " + numeroLinea);
+                    return false;
+                }
+
+                String id = campos[0].trim();
+                String nombre = campos[1].trim();
+                String tipo = campos[4].trim();
+
+                if (id.isBlank() || nombre.isBlank() || tipo.isBlank()) {
+                    System.out.println("Datos vacíos en línea " + numeroLinea);
+                    return false;
+                }
+
+                if (!ids.add(id)) {
+                    System.out.println("ID de vértice duplicado: " + id);
+                    return false;
+                }
+
+                double latitud = Double.parseDouble(campos[2].trim());
+                double longitud = Double.parseDouble(campos[3].trim());
+
+                if (!Double.isFinite(latitud) || !Double.isFinite(longitud)
+                        || latitud < -90 || latitud > 90
+                        || longitud < -180 || longitud > 180) {
+                    System.out.println("Coordenadas inválidas en línea " + numeroLinea);
+                    return false;
+                }
+
+                Vertice nuevo = new Vertice(
+                    id, nombre, latitud, longitud, tipo
                 );
 
-                agregarVertice(nuevoVertice);
+                nuevosVertices.add(nuevo);
             }
 
-        } catch (IOException e) {
+            if (nuevosVertices.isEmpty()) {
+                System.out.println("Error: No se encontraron vértices válidos.");
+                return false;
+            }
+
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Error al leer vertices.csv: " + e.getMessage());
             return false;
         }
 
+        // Sustituir la red anterior solamente cuando todos los datos son válidos.
+        vertices.clear();
+        lados.clear();
+        vertices.addAll(nuevosVertices);
+
+        System.out.println("Vértices cargados correctamente: " + vertices.size());
+
         return true;
     }
 
+
+
+
     public boolean cargarLados(String ruta) {
+        ArrayList<Lado> nuevosLados = new ArrayList<>();
+        Set<String> conexiones = new HashSet<>();
+
         try (BufferedReader lector = Files.newBufferedReader(
                 Paths.get(ruta), StandardCharsets.UTF_8)) {
 
-            lector.readLine(); // Saltar encabezado
+            String encabezado = lector.readLine();
+
+            if (encabezado == null) {
+                System.out.println("Error: El archivo de lados está vacío.");
+                return false;
+            }
+
             String linea;
+            int numeroLinea = 1;
 
             while ((linea = lector.readLine()) != null) {
-                String[] campos = linea.split(",", -1);
+                numeroLinea++;
 
-                if (campos.length < 5) {
-                    System.out.println("Fila incompleta: " + linea);
+                if (linea.isBlank()) {
                     continue;
                 }
 
-                // origen, destino, distancia, tiempo, costo
-                Double distancia = Double.parseDouble(campos[2]);
-                Double tiempo = Double.parseDouble(campos[3]);
-                Double costo = Double.parseDouble(campos[4]);
+                String[] campos = linea.split(",", -1);
 
-                Vertice origen = obtenerVerticePorId(campos[0]);
-                Vertice destino = obtenerVerticePorId(campos[1]);
-
-                if (origen == null || destino == null) {
-                    System.out.println("Error: Vertice no encontrado.");
+                if (campos.length < 5) {
+                    System.out.println("Fila incompleta en línea " + numeroLinea);
                     return false;
                 }
 
-                agregarLado(origen, destino, distancia, tiempo, costo);
+                String idOrigen = campos[0].trim();
+                String idDestino = campos[1].trim();
+
+                if (idOrigen.isBlank() || idDestino.isBlank()) {
+                    System.out.println("Identificador vacío en línea " + numeroLinea);
+                    return false;
+                }
+
+                Vertice origen = obtenerVerticePorId(idOrigen);
+                Vertice destino = obtenerVerticePorId(idDestino);
+
+                if (origen == null || destino == null) {
+                    System.out.println("Vértice no encontrado en línea " + numeroLinea);
+                    return false;
+                }
+
+                if (origen == destino) {
+                    System.out.println("No se permiten calles hacia el mismo vértice.");
+                    return false;
+                }
+
+                String conexion = idOrigen.length() + ":" + idOrigen
+                            + idDestino.length() + ":" + idDestino;
+
+                if (!conexiones.add(conexion)) {
+                    System.out.println("Conexión duplicada: " + conexion);
+                    return false;
+                }
+
+                double distancia = Double.parseDouble(campos[2].trim());
+                double tiempo = Double.parseDouble(campos[3].trim());
+                double costo = Double.parseDouble(campos[4].trim());
+
+                if (!Double.isFinite(distancia) || !Double.isFinite(tiempo)
+                        || !Double.isFinite(costo)
+                        || distancia < 0 || tiempo < 0 || costo < 0) {
+                    System.out.println("Pesos inválidos en línea " + numeroLinea);
+                    return false;
+                }
+
+                boolean estado = true;
+
+                if (campos.length > 5 && !campos[5].isBlank()) {
+                    String valorEstado = campos[5].trim();
+
+                    if (valorEstado.equalsIgnoreCase("abierta")) {
+                        estado = true;
+                    } else if (valorEstado.equalsIgnoreCase("cerrada")) {
+                        estado = false;
+                    } else {
+                        System.out.println("Estado no válido en línea " + numeroLinea);
+                        return false;
+                    }
+                }
+
+                Lado nuevo = new Lado(origen, destino);
+                nuevo.updateDistancia(distancia);
+                nuevo.updateTiempo(tiempo);
+                nuevo.updateCosto(costo);
+                nuevo.updateEstado(estado);
+
+                nuevosLados.add(nuevo);
             }
 
-        } catch (IOException e) {
+            if (nuevosLados.isEmpty()) {
+                System.out.println("Error: No se encontraron lados válidos.");
+                return false;
+            }
+
+        } catch (IOException | NumberFormatException e) {
             System.out.println("Error al leer lados.csv: " + e.getMessage());
             return false;
         }
 
+        // Sustituir las calles anteriores después de validar todo el archivo.
+        for (Lado lado : lados) {
+            lado.obtVInicial().decGradoExt();
+            lado.obtVTerminal().decGradoInt();
+        }
+
+        lados.clear();
+
+        for (Lado lado : nuevosLados) {
+            lados.add(lado);
+            lado.obtVInicial().incGradoExt();
+            lado.obtVTerminal().incGradoInt();
+        }
+
+        System.out.println("Lados cargados correctamente: " + lados.size());
+
         return true;
     }
+
+
+
+    public synchronized void reemplazarDesde(Grafo otro) {
+        if (otro == null || otro == this) {
+            return;
+        }
+
+        synchronized (otro) {
+            vertices.clear();
+            vertices.addAll(otro.vertices);
+
+            lados.clear();
+            lados.addAll(otro.lados);
+        }
+    }
+
+
 
     // O(V): donde V representa la cantidad de vértices
     public int obtGrado() {
@@ -120,13 +278,15 @@ public class Grafo {
     }
 
     // O(V)
+
     public void agregarVertice(Vertice v) {
-        if (vertices.contains(v)) {
+        if (obtenerVerticePorId(v.obtId()) != null) {
             return;
         }
 
         vertices.add(v);
     }
+
 
     // O(V + L)
     public void suprimirVertice(Vertice v) {
@@ -156,6 +316,12 @@ public class Grafo {
             double distancia, double tiempo, double costo) {
 
         if (!vertices.contains(inicial) || !vertices.contains(terminal)) {
+            return;
+        }
+
+        if (!Double.isFinite(distancia) || !Double.isFinite(tiempo)
+                || !Double.isFinite(costo)
+                || distancia < 0 || tiempo < 0 || costo < 0) {
             return;
         }
 
@@ -333,6 +499,19 @@ public class Grafo {
 
         return salientes;
     }
+
+    public ArrayList<Lado> obtenerTodosLosLadosSalientes(Vertice actual) {
+        ArrayList<Lado> salientes = new ArrayList<>();
+
+        for (Lado lado : lados) {
+            if (lado.obtVInicial() == actual) {
+                salientes.add(lado);
+            }
+        }
+
+        return salientes;
+    }
+
 
     public synchronized ArrayList<Lado> obtenerLadosSalientesSeguro(Vertice actual) {
         return obtenerLadosSalientes(actual);

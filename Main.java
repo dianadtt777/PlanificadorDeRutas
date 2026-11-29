@@ -3,7 +3,7 @@ import javax.swing.SwingUtilities;
 public class Main {
    public static void main(String[] args) {
         // Se mantiene exactamente la misma inicialización de tu grafo original
-        Grafo grafo = new Grafo(false);
+        Grafo grafo = new Grafo(true);
 
         String[] opciones = {"Interfaz Gráfica", "Menú en Consola"};
         int seleccion = JOptionPane.showOptionDialog(

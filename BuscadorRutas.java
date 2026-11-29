@@ -300,14 +300,27 @@ public class BuscadorRutas {
     }
 
     private double calcularHeuristica(Vertice origen, Vertice destino, CriterioRuta criterio) {
-        if (criterio == null || criterio == CriterioRuta.DISTANCIA) {
-            return Math.sqrt(
-                Math.pow(origen.obtLatitud() - destino.obtLatitud(), 2) +
-                Math.pow(origen.obtLongitud() - destino.obtLongitud(), 2)
-            );
+        if (criterio != CriterioRuta.DISTANCIA) {
+            return 0.0;
         }
-        return 0.0;
+
+        double lat1 = Math.toRadians(origen.obtLatitud());
+        double lon1 = Math.toRadians(origen.obtLongitud());
+        double lat2 = Math.toRadians(destino.obtLatitud());
+        double lon2 = Math.toRadians(destino.obtLongitud());
+
+        double diferenciaLat = lat2 - lat1;
+        double diferenciaLon = lon2 - lon1;
+
+        double a = Math.pow(Math.sin(diferenciaLat / 2), 2)
+                + Math.cos(lat1) * Math.cos(lat2)
+                * Math.pow(Math.sin(diferenciaLon / 2), 2);
+
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+        return 6371 * c;
     }
+
 
     public ArrayList<ArrayList<Vertice>> obtenerRutasAlternativas(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<ArrayList<Vertice>> alternativas = new ArrayList<>();
@@ -323,12 +336,26 @@ public class BuscadorRutas {
             Vertice u = rutaPrincipal.get(i);
             Vertice v = rutaPrincipal.get(i + 1);
 
-            grafo.cerrarLado(u, v);
-            ArrayList<Vertice> rutaDesvio = dijkstra(origen, destino, criterio);
-            grafo.abrirLado(u, v);
+            Lado tramo = grafo.obtenerLado(u, v);
 
-            if (!rutaDesvio.isEmpty() && !alternativas.contains(rutaDesvio)) {
-                alternativas.add(rutaDesvio);
+            if (tramo != null) {
+                boolean estabaAbierto = tramo.obtEstado();
+
+                if (grafo.cerrarLado(u, v)) {
+                    ArrayList<Vertice> rutaDesvio;
+
+                    try {
+                        rutaDesvio = dijkstra(origen, destino, criterio);
+                    } finally {
+                        if (estabaAbierto) {
+                            grafo.abrirLado(u, v);
+                        }
+                    }
+
+                    if (!rutaDesvio.isEmpty() && !alternativas.contains(rutaDesvio)) {
+                        alternativas.add(rutaDesvio);
+                    }
+                }
             }
         }
 
@@ -338,30 +365,46 @@ public class BuscadorRutas {
     public ArrayList<ArrayList<Vertice>> detectarZonasAisladas() {
         ArrayList<ArrayList<Vertice>> zonas = new ArrayList<>();
         HashSet<Vertice> visitados = new HashSet<>();
+        ArrayList<Vertice> vertices = grafo.obtenerVertices();
 
-        for (Vertice v : grafo.obtenerVertices()) {
-            if (!visitados.contains(v)) {
-                ArrayList<Vertice> zonaActual = new ArrayList<>();
-                Queue<Vertice> cola = new LinkedList<>();
+        for (Vertice v : vertices) {
+            if (visitados.contains(v)) {
+                continue;
+            }
 
-                cola.add(v);
-                visitados.add(v);
+            ArrayList<Vertice> zonaActual = new ArrayList<>();
+            Queue<Vertice> cola = new LinkedList<>();
 
-                while (!cola.isEmpty()) {
-                    Vertice actual = cola.poll();
-                    zonaActual.add(actual);
+            cola.add(v);
+            visitados.add(v);
 
-                    for (Lado lado : grafo.obtenerLadosSalientes(actual)) {
-                        Vertice vecino = lado.obtVTerminal();
-                        if (!visitados.contains(vecino)) {
-                            visitados.add(vecino);
-                            cola.add(vecino);
+            while (!cola.isEmpty()) {
+                Vertice actual = cola.poll();
+                zonaActual.add(actual);
+
+                // Revisar calles salientes.
+                for (Lado lado : grafo.obtenerLadosSalientes(actual)) {
+                    Vertice vecino = lado.obtVTerminal();
+
+                    if (visitados.add(vecino)) {
+                        cola.add(vecino);
+                    }
+                }
+
+                // Revisar calles entrantes.
+                for (Vertice posibleOrigen : vertices) {
+                    for (Lado lado : grafo.obtenerLadosSalientes(posibleOrigen)) {
+                        if (lado.obtVTerminal() == actual
+                                && visitados.add(posibleOrigen)) {
+                            cola.add(posibleOrigen);
                         }
                     }
                 }
-                zonas.add(zonaActual);
             }
+
+            zonas.add(zonaActual);
         }
+
         return zonas;
     }
 

@@ -32,9 +32,9 @@ public class InterfazRuta extends JFrame {
     private JButton btnTrafico;
     private Timer timerRefrescoMapa;
 
-    // Constructor por defecto (inicializa un grafo no orientado)
+    // Constructor por defecto (inicializa un grafo dirigido)
     public InterfazRuta() {
-        this(new Grafo(false));
+        this(new Grafo(true));
     }
 
     // Constructor principal que recibe el Grafo
@@ -55,6 +55,8 @@ public class InterfazRuta extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
+                timerRefrescoMapa.stop();
+
                 if (gestorTrafico.estaActivo()) {
                     gestorTrafico.detenerSimulacion();
                 }
@@ -115,7 +117,7 @@ public class InterfazRuta extends JFrame {
         configurarRenderizadorVertices(comboOrigen);
         configurarRenderizadorVertices(comboDestino);
 
-        comboAlgoritmo = new JComboBox<>(new String[]{"Dijkstra", "A* (A-Estrella)", "BFS (Menos transbordos)"});
+        comboAlgoritmo = new JComboBox<>(new String[]{"Dijkstra", "A* (A-Estrella)", "BFS (Menos tramos)"});
         comboCriterio = new JComboBox<>(BuscadorRutas.CriterioRuta.values());
 
         JButton btnCalcular = new JButton("Calcular Ruta");
@@ -198,36 +200,101 @@ public class InterfazRuta extends JFrame {
     // =========================================================================
     // MÉTODOS CONECTADOS A LA LÓGICA DEL GRAFO
     // =========================================================================
+
     private void cargarArchivosCSV() {
         JFileChooser selector = new JFileChooser(".");
         selector.setDialogTitle("Selecciona el archivo de VÉRTICES (ej. vertices.csv)");
-        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
         File archivoVertices = selector.getSelectedFile();
 
         selector.setDialogTitle("Selecciona el archivo de LADOS/CALLES (ej. lados.csv)");
-        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+
         File archivoLados = selector.getSelectedFile();
 
-        boolean okV = grafo.cargarVertices(archivoVertices.getAbsolutePath());
-        boolean okL = grafo.cargarLados(archivoLados.getAbsolutePath());
+        // Crear una red temporal para validar ambos archivos.
+        Grafo nuevaRed = new Grafo(grafo.esOrientado());
 
-        if (okV && okL) {
-            comboOrigen.removeAllItems();
-            comboDestino.removeAllItems();
-            for (Vertice v : grafo.obtenerVertices()) {
-                comboOrigen.addItem(v);
-                comboDestino.addItem(v);
-            }
-            if (comboDestino.getItemCount() > 1) {
-                comboDestino.setSelectedIndex(1);
-            }
-            rutaActual.clear();
-            panelMapa.repaint();
-            System.out.println("Red cargada: " + grafo.obtenerCantidadVertices() + " vértices y " + grafo.obtenerCantidadLados() + " calles.");
-        } else {
-            JOptionPane.showMessageDialog(this, "Error al leer los archivos CSV.", "Error", JOptionPane.ERROR_MESSAGE);
+        boolean okV = nuevaRed.cargarVertices(archivoVertices.getAbsolutePath());
+
+        if (!okV) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudieron cargar los vértices.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
         }
+
+        boolean okL = nuevaRed.cargarLados(archivoLados.getAbsolutePath());
+
+        if (!okL) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudieron cargar las calles. La red anterior se conserva.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        // Detener el tráfico anterior antes de reemplazar la red.
+        if (gestorTrafico.estaActivo()) {
+            gestorTrafico.detenerSimulacion();
+            btnTrafico.setText("Iniciar Simulación de Tráfico");
+            btnTrafico.setBackground(new Color(40, 167, 69));
+        }
+
+        // Sustituir la red solamente cuando ambos archivos son válidos.
+        synchronized (grafo) {
+            grafo.reemplazarDesde(nuevaRed);
+        }
+
+        // Actualizar los controles de la interfaz.
+        comboOrigen.removeAllItems();
+        comboDestino.removeAllItems();
+
+        ArrayList<Vertice> verticesActualizados;
+
+        synchronized (grafo) {
+            verticesActualizados = new ArrayList<>(grafo.obtenerVertices());
+        }
+
+        for (Vertice v : verticesActualizados) {
+            comboOrigen.addItem(v);
+            comboDestino.addItem(v);
+        }
+
+        if (comboDestino.getItemCount() > 1) {
+            comboDestino.setSelectedIndex(1);
+        }
+
+        rutaActual.clear();
+        panelMapa.repaint();
+
+        int cantidadVertices;
+        int cantidadLados;
+
+        synchronized (grafo) {
+            cantidadVertices = grafo.obtenerCantidadVertices();
+            cantidadLados = grafo.obtenerCantidadLados();
+        }
+
+        System.out.println(
+                "Red cargada correctamente: "
+                + cantidadVertices + " vértices y "
+                + cantidadLados + " calles."
+        );
     }
+
 
     private void accionCalcularRuta() {
         if (!validarRedCargada()) return;
@@ -235,7 +302,11 @@ public class InterfazRuta extends JFrame {
         Vertice destino = (Vertice) comboDestino.getSelectedItem();
         String algoritmo = (String) comboAlgoritmo.getSelectedItem();
         BuscadorRutas.CriterioRuta criterio = (BuscadorRutas.CriterioRuta) comboCriterio.getSelectedItem();
-
+    
+        if (origen == null || destino == null) {
+            System.out.println("Selecciona un origen y un destino.");
+            return;
+        }
         synchronized (grafo) {
             if ("Dijkstra".equals(algoritmo)) {
                 rutaActual = buscador.dijkstra(origen, destino, criterio);
@@ -246,7 +317,11 @@ public class InterfazRuta extends JFrame {
             }
         }
 
-        mostrarResumenRuta(rutaActual, algoritmo + " (" + criterio + ")");
+        String etiqueta = algoritmo.startsWith("BFS")
+            ? algoritmo
+            : algoritmo + " (" + criterio + ")";
+        mostrarResumenRuta(rutaActual, etiqueta);
+
         panelMapa.repaint();
     }
 
@@ -256,6 +331,10 @@ public class InterfazRuta extends JFrame {
         Vertice destino = (Vertice) comboDestino.getSelectedItem();
         BuscadorRutas.CriterioRuta criterio = (BuscadorRutas.CriterioRuta) comboCriterio.getSelectedItem();
 
+        if (origen == null || destino == null) {
+            System.out.println("Selecciona un origen y un destino.");
+            return;
+        }
         ArrayList<ArrayList<Vertice>> alternativas;
         synchronized (grafo) {
             alternativas = buscador.obtenerRutasAlternativas(origen, destino, criterio);
@@ -263,6 +342,8 @@ public class InterfazRuta extends JFrame {
 
         if (alternativas.isEmpty()) {
             System.out.println("No se encontraron rutas disponibles.");
+            rutaActual.clear();
+            panelMapa.repaint();
             return;
         }
 
@@ -280,12 +361,19 @@ public class InterfazRuta extends JFrame {
         Vertice destino = (Vertice) comboDestino.getSelectedItem();
 
         boolean exito;
+        if (origen == null || destino == null) {
+            System.out.println("Selecciona un origen y un destino.");
+            return;
+        }
         synchronized (grafo) {
             exito = abrir ? grafo.abrirLado(origen, destino) : grafo.cerrarLado(origen, destino);
         }
 
         if (exito) {
-            System.out.println((abrir ? "Calle HABILITADA" : "Calle BLOQUEADA") + " entre " + origen.obtId() + " y " + destino.obtId());
+            System.out.println((abrir ? "Calle HABILITADA" : "Calle BLOQUEADA")
+                    + " entre " + origen.obtId() + " y " + destino.obtId());
+
+            accionCalcularRuta();
             panelMapa.repaint();
         } else {
             JOptionPane.showMessageDialog(this, "No existe una calle directa entre los nodos seleccionados.", "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -294,7 +382,11 @@ public class InterfazRuta extends JFrame {
 
     private void accionDetectarZonas() {
         if (!validarRedCargada()) return;
-        ArrayList<ArrayList<Vertice>> zonas = buscador.detectarZonasAisladas();
+        ArrayList<ArrayList<Vertice>> zonas;
+
+        synchronized (grafo) {
+            zonas = buscador.detectarZonasAisladas();
+        }
         if (zonas.size() <= 1) {
             System.out.println("La red está completamente conectada (1 zona única).");
         } else {
@@ -307,13 +399,23 @@ public class InterfazRuta extends JFrame {
 
     private void accionCompararAlgoritmos() {
         if (!validarRedCargada()) return;
+
         Vertice origen = (Vertice) comboOrigen.getSelectedItem();
         Vertice destino = (Vertice) comboDestino.getSelectedItem();
-        comparador.ejecutarComparacion(origen, destino);
+
+        if (origen == null || destino == null) {
+            System.out.println("Selecciona un origen y un destino.");
+            return;
+        }
+
+        synchronized (grafo) {
+            comparador.ejecutarComparacion(origen, destino);
+        }
     }
 
     private void accionAlternarTrafico() {
         if (!validarRedCargada()) return;
+
         if (gestorTrafico.estaActivo()) {
             gestorTrafico.detenerSimulacion();
             btnTrafico.setText("Iniciar Simulación de Tráfico");
@@ -321,6 +423,12 @@ public class InterfazRuta extends JFrame {
         } else {
             Vertice origen = (Vertice) comboOrigen.getSelectedItem();
             Vertice destino = (Vertice) comboDestino.getSelectedItem();
+
+            if (origen == null || destino == null) {
+                System.out.println("Selecciona un origen y un destino.");
+                return;
+            }
+
             gestorTrafico.iniciarSimulacion(origen, destino, 4);
             btnTrafico.setText("Detener Simulación de Tráfico");
             btnTrafico.setBackground(new Color(220, 53, 69));
@@ -334,25 +442,45 @@ public class InterfazRuta extends JFrame {
         }
         double distTotal = 0, tiempoTotal = 0, costoTotal = 0;
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < ruta.size(); i++) {
-            sb.append(ruta.get(i).obtId());
-            if (i < ruta.size() - 1) {
-                sb.append(" -> ");
-                Lado tramo = grafo.obtenerLado(ruta.get(i), ruta.get(i + 1));
-                if (tramo != null) {
-                    distTotal += tramo.obtDistancia();
-                    tiempoTotal += tramo.obtTiempo();
-                    costoTotal += tramo.obtCosto();
+
+        
+        synchronized (grafo) {
+            for (int i = 0; i < ruta.size(); i++) {
+                sb.append(ruta.get(i).obtId());
+
+                if (i < ruta.size() - 1) {
+                    sb.append(" -> ");
+
+                    Lado tramo = grafo.obtenerLado(
+                            ruta.get(i), ruta.get(i + 1)
+                    );
+
+                    if (tramo != null) {
+                        distTotal += tramo.obtDistancia();
+                        tiempoTotal += tramo.obtTiempo();
+                        costoTotal += tramo.obtCosto();
+                    }
                 }
             }
         }
-        System.out.printf("[%s] %s | %.2f km | %.2f min | $%.2f%n", etiqueta, sb, distTotal, tiempoTotal, costoTotal);
+
+        System.out.printf(
+                "[%s] %s | %.2f km | %.2f min | $%.2f%n",
+                etiqueta, sb, distTotal, tiempoTotal, costoTotal
+        );
     }
 
     private boolean validarRedCargada() {
-        if (grafo.obtenerVertices().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Primero debes cargar los archivos CSV de la red vial.", "Red vacía", JOptionPane.INFORMATION_MESSAGE);
-            return false;
+        synchronized (grafo) {
+            if (grafo.obtenerVertices().isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Primero debes cargar los archivos CSV de la red vial.",
+                        "Red vacía",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                return false;
+            }
         }
         return true;
     }
@@ -432,7 +560,7 @@ public class InterfazRuta extends JFrame {
                 // Dibujar calles (Lados)
                 for (Vertice v : vertices) {
                     Point p1 = proyectar(v, minLat, maxLat, minLon, maxLon, margen, anchoUtil, altoUtil);
-                    for (Lado lado : grafo.obtenerLadosSalientes(v)) {
+                    for (Lado lado : grafo.obtenerTodosLosLadosSalientes(v)) {
                         Point p2 = proyectar(lado.obtVTerminal(), minLat, maxLat, minLon, maxLon, margen, anchoUtil, altoUtil);
 
                         if (!lado.obtEstado()) {
@@ -446,7 +574,7 @@ public class InterfazRuta extends JFrame {
 
                         g2.setColor(Color.DARK_GRAY);
                         g2.setFont(new Font("SansSerif", Font.PLAIN, 10));
-                        g2.drawString(String.format("%.1fm", lado.obtTiempo()), (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+                        g2.drawString(String.format("%.1f min", lado.obtTiempo()), (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
                     }
                 }
 

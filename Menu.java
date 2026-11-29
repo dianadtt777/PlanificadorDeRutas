@@ -30,11 +30,15 @@ public class Menu {
             try {
                 opcion = Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Entrada inválida. Por favor ingresa un número del 0 al 10.");
+                System.out.println("Entrada inválida. Por favor ingresa un número del 0 al 11.");
                 continue;
             }
 
             System.out.println();
+            if (opcion >= 2 && opcion <= 10 && grafo.obtenerVertices().isEmpty()) {
+                System.out.println("Primero debes cargar la red vial (Opción 1).");
+                continue;
+            }
             switch (opcion) {
                 case 1:
                     cargarRedVial();
@@ -73,7 +77,7 @@ public class Menu {
                     System.out.println("Saliendo del planificador de rutas...");
                     break;
                 default:
-                    System.out.println("Opción no válida. Elige entre 0 y 10.");
+                    System.out.println("Opción no válida. Elige entre 0 y 11.");
             }
         }
     }
@@ -86,12 +90,11 @@ public class Menu {
         System.out.println("2.  Buscar una intersección o estación");
         System.out.println("3.  Encontrar la ruta más corta por distancia");
         System.out.println("4.  Encontrar la ruta más rápida por tiempo");
-        System.out.println("5.  Encontrar la ruta con menos transbordos (BFS)");
+        System.out.println("5.  Encontrar la ruta con menos tramos (BFS)");
         System.out.println("6.  Bloquear o habilitar calle (accidentes / obras)");
         System.out.println("7.  Recalcular ruta ante cambios en el grafo");
         System.out.println("8.  Mostrar rutas alternativas");
         System.out.println("9.  Detectar zonas aisladas en la red");
-        System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
         System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
         System.out.println("11. Simular tráfico en tiempo real y rutas dinámicas");
         System.out.println("0.  Salir");
@@ -110,9 +113,22 @@ public class Menu {
             if (rutaLados.equals("0")) return;
 
             try {
-                grafo.cargarVertices(rutaVertices);
-                grafo.cargarLados(rutaLados);
-                System.out.println("Red vial cargada correctamente. Total de vértices: " + grafo.obtenerVertices().size());
+                boolean okV = grafo.cargarVertices(rutaVertices);
+
+                if (!okV) {
+                    System.out.println("Error al cargar los vértices.");
+                    continue;
+                }
+
+                boolean okL = grafo.cargarLados(rutaLados);
+
+                if (!okL) {
+                    System.out.println("Error al cargar las calles.");
+                    continue;
+                }
+
+                System.out.println("Red vial cargada correctamente. Total de vértices: "
+                        + grafo.obtenerVertices().size());
                 return;
             } catch (Exception e) {
                 System.out.println("Error al cargar los archivos: " + e.getMessage() + ". Intenta de nuevo.\n");
@@ -148,6 +164,11 @@ public class Menu {
                 ? buscador.aEstrella(nodos[0], nodos[1], criterio)
                 : buscador.dijkstra(nodos[0], nodos[1], criterio);
 
+        if (ruta == null || ruta.isEmpty()) {
+            System.out.println("--- RUTA " + titulo + " ---");
+            imprimirDetalleRuta(ruta);
+            return;
+        }
         this.ultimoOrigen = nodos[0];
         this.ultimoDestino = nodos[1];
         this.ultimoCriterio = criterio;
@@ -156,13 +177,13 @@ public class Menu {
         imprimirDetalleRuta(ruta);
     }
 
-    // --- PUNTO 5: Ruta con menos transbordos ---
+    // --- PUNTO 5: Ruta con menos tramos ---
     private void calcularRutaMenosTransbordos() {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
 
         ArrayList<Vertice> ruta = buscador.bfs(nodos[0], nodos[1]);
-        System.out.println("--- RUTA CON MENOS TRANSBORDOS (BFS) ---");
+        System.out.println("--- RUTA CON MENOS TRAMOS (BFS) ---");
         imprimirDetalleRuta(ruta);
     }
 
@@ -321,6 +342,7 @@ public class Menu {
 
         double distanciaTotal = 0.0;
         double tiempoTotal = 0.0;
+        double costoTotal = 0.0;
         StringBuilder recorrido = new StringBuilder();
 
         for (int i = 0; i < ruta.size(); i++) {
@@ -331,13 +353,14 @@ public class Menu {
                 if (tramo != null) {
                     distanciaTotal += tramo.obtDistancia();
                     tiempoTotal += tramo.obtTiempo();
+                    costoTotal += tramo.obtCosto();
                 }
             }
         }
 
         System.out.println("Recorrido: " + recorrido);
-        System.out.printf("Resumen: %.2f km | %.2f min | %d transbordos/tramos%n",
-                distanciaTotal, tiempoTotal, ruta.size() - 1);
+        System.out.printf("Resumen: %.2f km | %.2f min | $%.2f | %d tramos%n",
+        distanciaTotal, tiempoTotal, costoTotal, ruta.size() - 1);
     }
     
         // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---

@@ -44,20 +44,25 @@ public class Lado{
     }
 
 
-    public void updateDistancia(double distancia){
-        this.distancia = distancia;
-    }
-    
-    public void updateTiempo(double tiempo){
-        this.tiempo = tiempo;
-    }
-
-    public void updateCosto(double costo){
-        this.costo = costo;
-    }
-
     public void updateEstado(boolean estado){
         this.estado = estado; 
     }
 
+    public void updateDistancia(double distancia) {
+        if (distancia >= 0 && Double.isFinite(distancia)) {
+            this.distancia = distancia;
+        }
+    }
+
+    public void updateTiempo(double tiempo) {
+        if (tiempo >= 0 && Double.isFinite(tiempo)) {
+            this.tiempo = tiempo;
+        }
+    }
+
+    public void updateCosto(double costo) {
+        if (costo >= 0 && Double.isFinite(costo)) {
+            this.costo = costo;
+        }
+    }
 }
