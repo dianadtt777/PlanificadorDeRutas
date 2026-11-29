@@ -1,5 +1,5 @@
-
-
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 public class Main {
    public static void main(String[] args) {
         // Se mantiene exactamente la misma inicialización de tu grafo original

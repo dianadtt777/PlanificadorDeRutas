@@ -1,9 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package planificadorrutas;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -482,7 +476,7 @@ public class InterfazRuta extends JFrame {
                     g2.drawString(v.obtId(), p.x + 10, p.y + 4);
                 }
             }
-        }Interr
+        }
 
         private Point proyectar(Vertice v, double minLat, double maxLat, double minLon, double maxLon, int margen, int ancho, int alto) {
             int x = margen + (int) (((v.obtLongitud() - minLon) / (maxLon - minLon)) * ancho);
