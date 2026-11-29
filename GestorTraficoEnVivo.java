@@ -59,7 +59,12 @@ public class GestorTraficoEnVivo {
 
             ArrayList<Vertice> nuevaRuta = new ArrayList<>();
 
-            synchronized (grafo) {
+           synchronized (grafo) {
+
+                // Evitar actualizar el grafo si la simulación ya se detuvo.
+                if (!activo) {
+                    return;
+                }
 
                 // Actualizar los tiempos según el tráfico simulado.
                 for (Vertice v : grafo.obtenerVertices()) {
@@ -122,6 +127,12 @@ public class GestorTraficoEnVivo {
 
         if (scheduler != null) {
             scheduler.shutdownNow();
+
+            try {
+                scheduler.awaitTermination(1, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         // Restaurar los tiempos originales.

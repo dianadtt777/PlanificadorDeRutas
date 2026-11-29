@@ -117,8 +117,27 @@ public class InterfazRuta extends JFrame {
         configurarRenderizadorVertices(comboOrigen);
         configurarRenderizadorVertices(comboDestino);
 
-        comboAlgoritmo = new JComboBox<>(new String[]{"Dijkstra", "A* (A-Estrella)", "BFS (Menos tramos)"});
+        comboAlgoritmo = new JComboBox<>(new String[]{
+            "Dijkstra",
+            "A* (A-Estrella)",
+            "BFS (Menos tramos)",
+            "DFS (Búsqueda en profundidad)"
+        });
         comboCriterio = new JComboBox<>(BuscadorRutas.CriterioRuta.values());
+        comboAlgoritmo.addActionListener(e -> {
+            String algoritmo = (String) comboAlgoritmo.getSelectedItem();
+
+            boolean usaCriterio = algoritmo != null
+                    && !algoritmo.startsWith("BFS")
+                    && !algoritmo.startsWith("DFS");
+
+            comboCriterio.setEnabled(usaCriterio);
+        });
+
+        comboCriterio.setEnabled(
+                !comboAlgoritmo.getSelectedItem().toString().startsWith("BFS")
+                && !comboAlgoritmo.getSelectedItem().toString().startsWith("DFS")
+        );
 
         JButton btnCalcular = new JButton("Calcular Ruta");
         btnCalcular.setBackground(new Color(33, 118, 255));
@@ -310,16 +329,20 @@ public class InterfazRuta extends JFrame {
         synchronized (grafo) {
             if ("Dijkstra".equals(algoritmo)) {
                 rutaActual = buscador.dijkstra(origen, destino, criterio);
+
             } else if ("A* (A-Estrella)".equals(algoritmo)) {
                 rutaActual = buscador.aEstrella(origen, destino, criterio);
-            } else {
+
+            } else if ("BFS (Menos tramos)".equals(algoritmo)) {
                 rutaActual = buscador.bfs(origen, destino);
+
+            } else if ("DFS (Búsqueda en profundidad)".equals(algoritmo)) {
+                rutaActual = buscador.dfs(origen, destino);
             }
         }
-
-        String etiqueta = algoritmo.startsWith("BFS")
-            ? algoritmo
-            : algoritmo + " (" + criterio + ")";
+        String etiqueta = algoritmo.startsWith("BFS") || algoritmo.startsWith("DFS")
+                ? algoritmo
+                : algoritmo + " (" + criterio + ")";
         mostrarResumenRuta(rutaActual, etiqueta);
 
         panelMapa.repaint();

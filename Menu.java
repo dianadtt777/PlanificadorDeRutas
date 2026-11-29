@@ -11,6 +11,7 @@ public class Menu {
     private Vertice ultimoOrigen;
     private Vertice ultimoDestino;
     private BuscadorRutas.CriterioRuta ultimoCriterio;
+    private String ultimoAlgoritmo;
 
     private GestorTraficoEnVivo gestorTrafico;
 
@@ -30,12 +31,13 @@ public class Menu {
             try {
                 opcion = Integer.parseInt(scanner.nextLine().trim());
             } catch (NumberFormatException e) {
-                System.out.println("Entrada inválida. Por favor ingresa un número del 0 al 11.");
+                System.out.println("Entrada inválida. Por favor ingresa un número del 0 al 12.");
                 continue;
             }
 
             System.out.println();
-            if (opcion >= 2 && opcion <= 10 && grafo.obtenerVertices().isEmpty()) {
+            if (opcion >= 2 && opcion <= 12
+                    && grafo.obtenerVertices().isEmpty()) { 
                 System.out.println("Primero debes cargar la red vial (Opción 1).");
                 continue;
             }
@@ -73,11 +75,14 @@ public class Menu {
                 case 11:
                     gestionarTraficoEnVivo();
                     break;
+                case 12:
+                    calcularRutaDFS();
+                    break;
                 case 0:
                     System.out.println("Saliendo del planificador de rutas...");
                     break;
                 default:
-                    System.out.println("Opción no válida. Elige entre 0 y 11.");
+                    System.out.println("Opción no válida. Elige entre 0 y 12.");
             }
         }
     }
@@ -97,6 +102,7 @@ public class Menu {
         System.out.println("9.  Detectar zonas aisladas en la red");
         System.out.println("10. Comparar rendimiento (Dijkstra vs A*)");
         System.out.println("11. Simular tráfico en tiempo real y rutas dinámicas");
+        System.out.println("12. Encontrar una ruta mediante búsqueda en profundidad (DFS)");
         System.out.println("0.  Salir");
         System.out.print("Selecciona una opción: ");
     }
@@ -172,6 +178,7 @@ public class Menu {
         this.ultimoOrigen = nodos[0];
         this.ultimoDestino = nodos[1];
         this.ultimoCriterio = criterio;
+        this.ultimoAlgoritmo = alg.equals("2") ? "A*" : "Dijkstra";
 
         System.out.println("--- RUTA " + titulo + " ---");
         imprimirDetalleRuta(ruta);
@@ -183,7 +190,30 @@ public class Menu {
         if (nodos == null) return;
 
         ArrayList<Vertice> ruta = buscador.bfs(nodos[0], nodos[1]);
+        if (ruta != null && !ruta.isEmpty()) {
+            this.ultimoOrigen = nodos[0];
+            this.ultimoDestino = nodos[1];
+            this.ultimoCriterio = null;
+            this.ultimoAlgoritmo = "BFS";
+        }
         System.out.println("--- RUTA CON MENOS TRAMOS (BFS) ---");
+        imprimirDetalleRuta(ruta);
+    }
+
+    // --- BÚSQUEDA DE RUTA MEDIANTE DFS ---
+    private void calcularRutaDFS() {
+        Vertice[] nodos = solicitarOrigenDestino();
+        if (nodos == null) return;
+
+        ArrayList<Vertice> ruta = buscador.dfs(nodos[0], nodos[1]);
+
+        if (ruta != null && !ruta.isEmpty()) {
+            this.ultimoOrigen = nodos[0];
+            this.ultimoDestino = nodos[1];
+            this.ultimoCriterio = null;
+            this.ultimoAlgoritmo = "DFS";
+        }
+        System.out.println("--- RUTA MEDIANTE BÚSQUEDA EN PROFUNDIDAD (DFS) ---");
         imprimirDetalleRuta(ruta);
     }
 
@@ -219,17 +249,38 @@ public class Menu {
 
     // --- PUNTO 7: Recalcular rutas ante cambios en el grafo ---
     private void recalcularUltimaRuta() {
-        if (ultimoOrigen == null || ultimoDestino == null || ultimoCriterio == null) {
+        if (ultimoOrigen == null || ultimoDestino == null || ultimoAlgoritmo == null) {
             System.out.println("Primero debes calcular una ruta.");
             return;
         }
 
-        System.out.println("Recalculando ruta de " + ultimoOrigen.obtId() + " a " + ultimoDestino.obtId()
-                + " bajo criterio " + ultimoCriterio + " con el estado actual de la red...");
+        System.out.println("Recalculando ruta de " + ultimoOrigen.obtId()
+                + " a " + ultimoDestino.obtId()
+                + " mediante " + ultimoAlgoritmo + "...");
 
-        ArrayList<Vertice> nuevaRuta = buscador.dijkstra(ultimoOrigen, ultimoDestino, ultimoCriterio);
+        ArrayList<Vertice> nuevaRuta;
 
-        System.out.println("--- RUTA RECALCULADA ---");
+        switch (ultimoAlgoritmo) {
+            case "A*":
+                nuevaRuta = buscador.aEstrella(
+                        ultimoOrigen, ultimoDestino, ultimoCriterio);
+                break;
+
+            case "BFS":
+                nuevaRuta = buscador.bfs(ultimoOrigen, ultimoDestino);
+                break;
+
+            case "DFS":
+                nuevaRuta = buscador.dfs(ultimoOrigen, ultimoDestino);
+                break;
+
+            default:
+                nuevaRuta = buscador.dijkstra(
+                        ultimoOrigen, ultimoDestino, ultimoCriterio);
+                break;
+        }
+
+        System.out.println("--- RUTA RECALCULADA (" + ultimoAlgoritmo + ") ---");
         imprimirDetalleRuta(nuevaRuta);
     }
 

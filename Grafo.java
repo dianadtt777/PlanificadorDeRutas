@@ -21,6 +21,7 @@ public class Grafo {
     }
 
 
+
     public boolean cargarVertices(String ruta) {
         ArrayList<Vertice> nuevosVertices = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -47,14 +48,20 @@ public class Grafo {
 
                 String[] campos = linea.split(",", -1);
 
-                if (campos.length < 5) {
-                    System.out.println("Fila incompleta en línea " + numeroLinea);
+                if (campos.length < 5 || campos.length > 6) {
+                    System.out.println("Cantidad de columnas inválida en línea "
+                            + numeroLinea);
                     return false;
                 }
 
                 String id = campos[0].trim();
                 String nombre = campos[1].trim();
                 String tipo = campos[4].trim();
+
+                // Si no existe la columna estado, el vértice queda abierto.
+                String estado = campos.length == 6
+                        ? campos[5].trim().toLowerCase()
+                        : "abierta";
 
                 if (id.isBlank() || nombre.isBlank() || tipo.isBlank()) {
                     System.out.println("Datos vacíos en línea " + numeroLinea);
@@ -66,19 +73,28 @@ public class Grafo {
                     return false;
                 }
 
+                if (!estado.equals("abierta") && !estado.equals("cerrada")) {
+                    System.out.println("Estado de vértice inválido en línea "
+                            + numeroLinea);
+                    return false;
+                }
+
                 double latitud = Double.parseDouble(campos[2].trim());
                 double longitud = Double.parseDouble(campos[3].trim());
 
                 if (!Double.isFinite(latitud) || !Double.isFinite(longitud)
                         || latitud < -90 || latitud > 90
                         || longitud < -180 || longitud > 180) {
-                    System.out.println("Coordenadas inválidas en línea " + numeroLinea);
+                    System.out.println("Coordenadas inválidas en línea "
+                            + numeroLinea);
                     return false;
                 }
 
                 Vertice nuevo = new Vertice(
-                    id, nombre, latitud, longitud, tipo
+                        id, nombre, latitud, longitud, tipo
                 );
+
+                nuevo.cambiarEstado(estado.equals("abierta"));
 
                 nuevosVertices.add(nuevo);
             }
@@ -132,7 +148,7 @@ public class Grafo {
 
                 String[] campos = linea.split(",", -1);
 
-                if (campos.length < 5) {
+                if (campos.length < 5 || campos.length > 6) {
                     System.out.println("Fila incompleta en línea " + numeroLinea);
                     return false;
                 }
@@ -491,8 +507,14 @@ public class Grafo {
     public ArrayList<Lado> obtenerLadosSalientes(Vertice actual) {
         ArrayList<Lado> salientes = new ArrayList<>();
 
+        if (actual == null || !actual.estaAbierto()) {
+            return salientes;
+        }
+
         for (Lado lado : lados) {
-            if (lado.obtVInicial() == actual && lado.obtEstado()) {
+            if (lado.obtVInicial() == actual
+                    && lado.obtEstado()
+                    && lado.obtVTerminal().estaAbierto()) {
                 salientes.add(lado);
             }
         }
@@ -515,5 +537,27 @@ public class Grafo {
 
     public synchronized ArrayList<Lado> obtenerLadosSalientesSeguro(Vertice actual) {
         return obtenerLadosSalientes(actual);
+    }
+
+    public boolean cerrarVertice(String id) {
+        Vertice vertice = obtenerVerticePorId(id);
+
+        if (vertice == null) {
+            return false;
+        }
+
+        vertice.cambiarEstado(false);
+        return true;
+    }
+
+    public boolean abrirVertice(String id) {
+        Vertice vertice = obtenerVerticePorId(id);
+
+        if (vertice == null) {
+            return false;
+        }
+
+        vertice.cambiarEstado(true);
+        return true;
     }
 }

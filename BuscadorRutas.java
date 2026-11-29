@@ -24,9 +24,22 @@ public class BuscadorRutas {
         this.grafo = grafo;
     }
 
+    private boolean verticesValidos(Vertice origen, Vertice destino) {
+        if (origen == null || destino == null) {
+            return false;
+        }
+
+        if (!origen.estaAbierto() || !destino.estaAbierto()) {
+            return false;
+        }
+
+        return grafo.obtenerVerticePorId(origen.obtId()) == origen
+                && grafo.obtenerVerticePorId(destino.obtId()) == destino;
+    }
+
     public ArrayList<Vertice> bfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
-        if (origen == null || destino == null) {
+        if (!verticesValidos(origen, destino)) {
             return ruta;
         }
 
@@ -34,14 +47,8 @@ public class BuscadorRutas {
         Set<Vertice> visitados = new HashSet<>();
         HashMap<Vertice, Vertice> camino = new HashMap<>();
 
-        Vertice vertice = grafo.obtenerVerticePorId(origen.obtId());
-        Vertice vertice2 = grafo.obtenerVerticePorId(destino.obtId());
-        if (vertice == origen && vertice2 == destino) {
-            visitados.add(origen);
-            pendiente.add(origen);
-        } else {
-            return ruta;
-        }
+        visitados.add(origen);
+        pendiente.add(origen);
 
         boolean encontrado = false;
 
@@ -80,7 +87,7 @@ public class BuscadorRutas {
 
     public ArrayList<Vertice> dfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
-        if (origen == null || destino == null) {
+        if (!verticesValidos(origen, destino)) {
             return ruta;
         }
 
@@ -88,14 +95,8 @@ public class BuscadorRutas {
         Set<Vertice> visitados = new HashSet<>();
         HashMap<Vertice, Vertice> camino = new HashMap<>();
 
-        Vertice vertice = grafo.obtenerVerticePorId(origen.obtId());
-        Vertice vertice2 = grafo.obtenerVerticePorId(destino.obtId());
-        if (vertice == origen && vertice2 == destino) {
-            visitados.add(origen);
-            pendiente.push(origen);
-        } else {
-            return ruta;
-        }
+        visitados.add(origen);
+        pendiente.add(origen);
 
         boolean encontrado = false;
         while (!pendiente.isEmpty()) {
@@ -153,13 +154,7 @@ public class BuscadorRutas {
     public ArrayList<Vertice> dijkstra(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<Vertice> ruta = new ArrayList<>();
 
-        if (origen == null || destino == null) {
-            return ruta;
-        }
-
-        Vertice vOrigen = grafo.obtenerVerticePorId(origen.obtId());
-        Vertice vDestino = grafo.obtenerVerticePorId(destino.obtId());
-        if (vOrigen != origen || vDestino != destino) {
+        if (!verticesValidos(origen, destino)) {
             return ruta;
         }
 
@@ -227,13 +222,7 @@ public class BuscadorRutas {
     public ArrayList<Vertice> aEstrella(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<Vertice> ruta = new ArrayList<>();
 
-        if (origen == null || destino == null) {
-            return ruta;
-        }
-
-        Vertice vOrigen = grafo.obtenerVerticePorId(origen.obtId());
-        Vertice vDestino = grafo.obtenerVerticePorId(destino.obtId());
-        if (vOrigen != origen || vDestino != destino) {
+        if (!verticesValidos(origen, destino)) {
             return ruta;
         }
 

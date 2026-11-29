@@ -8,6 +8,7 @@ public class Vertice{
     private int gradoInt;
     // Cantidad de calles que salen de una intersección
     private int gradoExt;
+    private boolean estado;
     
 
     // O(1)
@@ -19,6 +20,7 @@ public class Vertice{
         this.tipo = tipo;
         this.gradoInt = 0;
         this.gradoExt = 0;
+        this.estado = true;
     }
 
     public String obtId(){
@@ -74,5 +76,13 @@ public class Vertice{
     // O(1)
     public void decGradoExt(){
         gradoExt -= 1; 
+    }
+
+    public boolean estaAbierto() {
+        return estado;
+    }
+
+    public void cambiarEstado(boolean estado) {
+        this.estado = estado;
     }
 }
