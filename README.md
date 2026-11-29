@@ -106,7 +106,7 @@ V2,Paseo Tollocan y Filiberto Gomez,19.2854,-99.6380,Interseccion
 - `longitud`: Coordenada geográfica de longitud.
 - `tipo`: Clasificación del vértice.
 
-### 2. Archivo de lados (`lados.csv`)
+### 2. Archivo de lados (`Lados.csv`)
 
 Contiene las conexiones dirigidas entre los vértices.
 
