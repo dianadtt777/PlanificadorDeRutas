@@ -15,6 +15,8 @@ public class Menu {
 
     private GestorTraficoEnVivo gestorTrafico;
 
+    // Constructor
+    // Complejidad temporal: O(1)
     public Menu(Grafo grafo) {
         this.grafo = grafo;
         this.buscador = new BuscadorRutas(grafo);
@@ -23,6 +25,8 @@ public class Menu {
         this.scanner = new Scanner(System.in);
     }
 
+    // iniciar()
+    // Complejidad temporal: O(V * L + L log L) por iteración del menú
     public void iniciar() {
         int opcion = -1;
 
@@ -87,6 +91,8 @@ public class Menu {
         }
     }
 
+    // mostrarOpciones()
+    // Complejidad temporal: O(1)
     private void mostrarOpciones() {
         System.out.println("\n=======================================================");
         System.out.println("       SISTEMA PLANIFICADOR DE RUTAS Y RED VIAL        ");
@@ -108,6 +114,7 @@ public class Menu {
     }
 
     // --- PUNTO 1: Cargar red vial desde archivos ---
+    // Complejidad temporal: O(V * L), donde V representa a los vértices y L a las aristas
     private void cargarRedVial() {
         while (true) {
             System.out.print("Ruta del archivo de vértices (ej. vertices.csv) o '0' para volver: ");
@@ -143,6 +150,7 @@ public class Menu {
     }
 
     // --- PUNTO 2: Buscar una intersección o estación ---
+    // Complejidad temporal: O(V)
     private void buscarInterseccion() {
         Vertice v = solicitarVertice("Ingresa el ID de la intersección o estación");
         if (v == null) return; // El usuario escribió '0'
@@ -153,6 +161,7 @@ public class Menu {
     }
 
     // --- PUNTOS 3 y 4: Ruta más corta por distancia / más rápida por tiempo ---
+    // Complejidad temporal: O(V * L + L log L)
     private void calcularRutaPorCriterio(BuscadorRutas.CriterioRuta criterio, String titulo) {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
@@ -185,6 +194,7 @@ public class Menu {
     }
 
     // --- PUNTO 5: Ruta con menos tramos ---
+    // Complejidad temporal: O(V * L)
     private void calcularRutaMenosTransbordos() {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
@@ -201,6 +211,7 @@ public class Menu {
     }
 
     // --- BÚSQUEDA DE RUTA MEDIANTE DFS ---
+    // Complejidad temporal: O(V * L)
     private void calcularRutaDFS() {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
@@ -218,6 +229,7 @@ public class Menu {
     }
 
     // --- PUNTO 6: Bloquear temporalmente calles por accidentes u obras ---
+    // Complejidad temporal: O(V + L)
     private void gestionarBloqueoCalle() {
         while (true) {
             Vertice[] nodos = solicitarOrigenDestino();
@@ -248,6 +260,7 @@ public class Menu {
     }
 
     // --- PUNTO 7: Recalcular rutas ante cambios en el grafo ---
+    // Complejidad temporal: O(V * L + L log L)
     private void recalcularUltimaRuta() {
         if (ultimoOrigen == null || ultimoDestino == null || ultimoAlgoritmo == null) {
             System.out.println("Primero debes calcular una ruta.");
@@ -285,6 +298,7 @@ public class Menu {
     }
 
     // --- PUNTO 8: Mostrar varias rutas alternativas ---
+    // Complejidad temporal: O(V² * L + V * L log L + V³)
     private void mostrarRutasAlternativas() {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
@@ -307,6 +321,7 @@ public class Menu {
     }
 
     // --- PUNTO 9: Detectar zonas aisladas ---
+    // Complejidad temporal: O(V² * L)
     private void detectarZonasAisladas() {
         ArrayList<ArrayList<Vertice>> zonas = buscador.detectarZonasAisladas();
         System.out.println("Total de zonas/componentes detectados: " + zonas.size());
@@ -327,6 +342,7 @@ public class Menu {
     }
 
     // --- PUNTO 10: Comparar rendimiento de Dijkstra vs A* ---
+    // Complejidad temporal: O(V * L + L log L)
     private void compararRendimientoAlgoritmos() {
         Vertice[] nodos = solicitarOrigenDestino();
         if (nodos == null) return;
@@ -334,7 +350,8 @@ public class Menu {
         comparador.ejecutarComparacion(nodos[0], nodos[1]);
     }
 
-   
+   // solicitarVertices()
+   // Complejidad temporal: O(V)
     private Vertice solicitarVertice(String mensaje) {
         while (true) {
             System.out.print(mensaje + " (o '0' para volver al menú): ");
@@ -356,6 +373,8 @@ public class Menu {
         }
     }
 
+    // solicitarOrigenDestino()
+   // Complejidad temporal: O(V)
     private Vertice[] solicitarOrigenDestino() {
         Vertice origen = solicitarVertice("ID del vértice origen");
         if (origen == null) return null;
@@ -366,6 +385,8 @@ public class Menu {
         return new Vertice[]{origen, destino};
     }
 
+    // solicitarCriterio()
+    // Complejidad temporal: O(1)
     private BuscadorRutas.CriterioRuta solicitarCriterio() {
         while (true) {
             System.out.print("Criterio (1 = Distancia, 2 = Tiempo, 3 = Costo, 0 = Volver al menú): ");
@@ -385,6 +406,8 @@ public class Menu {
         }
     }
 
+    // imprimirDetalleRuta()
+    // Complejidad temporal: O(V * L)
     private void imprimirDetalleRuta(ArrayList<Vertice> ruta) {
         if (ruta == null || ruta.isEmpty()) {
             System.out.println("No existe un camino disponible entre el origen y el destino.");
@@ -414,7 +437,8 @@ public class Menu {
         distanciaTotal, tiempoTotal, costoTotal, ruta.size() - 1);
     }
     
-        // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
+    // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
+    // Complejidad temporal: O(V * L + L log L)
     private void gestionarTraficoEnVivo() {
         if (grafo.obtenerVertices().isEmpty()) {
             System.out.println("Primero debes cargar la red vial (Opción 1).");
