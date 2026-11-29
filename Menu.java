@@ -198,15 +198,16 @@ public class Menu {
 
     // --- PUNTO 7: Recalcular rutas ante cambios en el grafo ---
     private void recalcularUltimaRuta() {
-        Vertice[] nodos = solicitarOrigenDestino();
-        if (nodos == null) return;
+        if (ultimoOrigen == null || ultimoDestino == null || ultimoCriterio == null) {
+            System.out.println("Primero debes calcular una ruta.");
+            return;
+        }
 
-        BuscadorRutas.CriterioRuta criterio = solicitarCriterio();
-        if (criterio == null) return;
+        System.out.println("Recalculando ruta de " + ultimoOrigen.obtId() + " a " + ultimoDestino.obtId()
+                + " bajo criterio " + ultimoCriterio + " con el estado actual de la red...");
 
-        System.out.println("Recalculando ruta de " + nodos[0].obtId() + " a " + nodos[1].obtId()
-                + " bajo criterio " + criterio + " con el estado actual de la red...");
-        ArrayList<Vertice> nuevaRuta = buscador.dijkstra(nodos[0], nodos[1], criterio);
+        ArrayList<Vertice> nuevaRuta = buscador.dijkstra(ultimoOrigen, ultimoDestino, ultimoCriterio);
+
         System.out.println("--- RUTA RECALCULADA ---");
         imprimirDetalleRuta(nuevaRuta);
     }
