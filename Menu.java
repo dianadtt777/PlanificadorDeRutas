@@ -437,6 +437,7 @@ public class Menu {
         distanciaTotal, tiempoTotal, costoTotal, ruta.size() - 1);
     }
     
+    
     // --- PUNTO 11 :SIMULACIÓN DE TRÁFICO EN TIEMPO REAL ---
     // Complejidad temporal: O(V * L + L log L)
     private void gestionarTraficoEnVivo() {
