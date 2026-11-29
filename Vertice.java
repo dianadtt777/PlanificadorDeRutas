@@ -10,8 +10,8 @@ public class Vertice{
     private int gradoExt;
     private boolean estado;
     
-
-    // O(1)
+    // Constructor
+    // Complejidad temporal: O(1)
     public Vertice (String id, String nombre, double latitud, double longitud, String tipo){
         this.id = id;
         this.nombre = nombre;
@@ -23,65 +23,86 @@ public class Vertice{
         this.estado = true;
     }
 
+    // obtId()
+    // Complejidad temporal: O(1)
     public String obtId(){
         return id;
     }
 
+    // obtNombre()
+    // Complejidad temporal: O(1)
     public String obtNombre(){
         return nombre;
     }
 
+    // obtLatitud()
+    // Complejidad temporal: O(1)
     public double obtLatitud(){
         return latitud; 
     }
 
+    // obtLongitud()
+    // Complejidad temporal: O(1)
     public double obtLongitud(){
         return longitud;
     }
 
+    // obtTipo()
+    // Complejidad temporal: O(1)
     public String obtTipo(){
         return tipo;
     }
-    // O(1)
+    // obtGrado()
+    // Complejidad temporal: O(1)
     public int obtGrado(){
         Integer gradoTotal = gradoExt + gradoInt;
         return gradoTotal; 
     }
 
-    // O(1)
+    // obtGradoInt()
+    // Complejidad temporal: O(1)
     public int obtGradoInt(){
         return gradoInt;
     }
 
-    // O(1)
+    // obtGradoExt()
+    // Complejidad temporal: O(1)
     public int obtGradoExt(){
         return gradoExt;
     }
 
-    // O(1)
+    // incGradoInt()
+    // Complejidad temporal: O(1)
     public void incGradoInt(){
         gradoInt += 1;
     }
 
-    // O(1)
+    // decGradoInt()
+    // Complejidad temporal: O(1)
     public void decGradoInt(){
         gradoInt -= 1;
     }
 
-    // O(1)
+    // incGradoExt()
+    // Complejidad temporal: O(1)
     public void incGradoExt(){
         gradoExt += 1; 
     }
 
-    // O(1)
+    // decGradoExt()
+    // Complejidad temporal: O(1)
     public void decGradoExt(){
         gradoExt -= 1; 
     }
 
+    // estaAbierto()
+    // Complejidad temporal: O(1)
     public boolean estaAbierto() {
         return estado;
     }
 
+    // cambiarEstado()
+    // Complejidad temporal: O(1)
     public void cambiarEstado(boolean estado) {
         this.estado = estado;
     }

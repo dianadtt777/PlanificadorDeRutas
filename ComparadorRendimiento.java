@@ -4,10 +4,14 @@ public class ComparadorRendimiento {
 
     private BuscadorRutas buscador;
 
+    // Constructor
+    // Complejidad temporal: O(1)
     public ComparadorRendimiento(BuscadorRutas buscador) {
         this.buscador = buscador;
     }
 
+    // ejecutarComparacion()
+    //  O(V * L + L log L), donde V representa a los vértices y L a las aristas 
     public void ejecutarComparacion(Vertice origen, Vertice destino) {
 
         if (origen == null || destino == null) {

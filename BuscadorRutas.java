@@ -20,10 +20,14 @@ public class BuscadorRutas {
 
     private Grafo grafo;
 
+    // Constructor
+    // Complejidad temporal: O(1)
     public BuscadorRutas(Grafo grafo) {
         this.grafo = grafo;
     }
 
+    // verticesValidos()
+    // Complejidad temporal: O(V), donde V son los vértices
     private boolean verticesValidos(Vertice origen, Vertice destino) {
         if (origen == null || destino == null) {
             return false;
@@ -37,6 +41,8 @@ public class BuscadorRutas {
                 && grafo.obtenerVerticePorId(destino.obtId()) == destino;
     }
 
+    // bfs()
+    // Complejidad temporal: O(V * L), donde V representa a los vértices y L a los lados
     public ArrayList<Vertice> bfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
         if (!verticesValidos(origen, destino)) {
@@ -85,6 +91,8 @@ public class BuscadorRutas {
         return ruta;
     }
 
+    // dfs()
+    // Compejidad temporal: O(V * L), donde V representa a los vértices y L a los lados
     public ArrayList<Vertice> dfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
         if (!verticesValidos(origen, destino)) {
@@ -132,6 +140,8 @@ public class BuscadorRutas {
         return ruta;
     }
 
+    // obtenerPesoLado()
+    // Complejidad temporal: O(1)
     private double obtenerPesoLado(Lado lado, CriterioRuta criterio) {
         if (criterio == null) {
             return lado.obtDistancia();
@@ -147,10 +157,14 @@ public class BuscadorRutas {
         }
     }
 
+    // dijkstra()
+    // Complejidad temporal: O(V * L + L log L)
     public ArrayList<Vertice> dijkstra(Vertice origen, Vertice destino) {
         return dijkstra(origen, destino, CriterioRuta.DISTANCIA);
     }
 
+    // dijkstra()
+    // Complejidad temporal: O(V * L + L log L)
     public ArrayList<Vertice> dijkstra(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<Vertice> ruta = new ArrayList<>();
 
@@ -215,10 +229,14 @@ public class BuscadorRutas {
         return ruta;
     }
 
+    // aEstrella()
+    // Complejidad temporal: O(V * L + L log L)
     public ArrayList<Vertice> aEstrella(Vertice origen, Vertice destino) {
         return aEstrella(origen, destino, CriterioRuta.DISTANCIA);
     }
 
+    // aEstrella()
+    // Complejidad temporal: O(V * L + L log L)
     public ArrayList<Vertice> aEstrella(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<Vertice> ruta = new ArrayList<>();
 
@@ -288,6 +306,8 @@ public class BuscadorRutas {
         return ruta;
     }
 
+    // calcularHeuristica()
+    // Complejidad temporal: O(1)
     private double calcularHeuristica(Vertice origen, Vertice destino, CriterioRuta criterio) {
         if (criterio != CriterioRuta.DISTANCIA) {
             return 0.0;
@@ -311,6 +331,8 @@ public class BuscadorRutas {
     }
 
 
+    // obtenerRutasAlternativas()
+    // Complejidad temporal: O(V² * L + V * L log L + V³)
     public ArrayList<ArrayList<Vertice>> obtenerRutasAlternativas(Vertice origen, Vertice destino, CriterioRuta criterio) {
         ArrayList<ArrayList<Vertice>> alternativas = new ArrayList<>();
         ArrayList<Vertice> rutaPrincipal = dijkstra(origen, destino, criterio);
@@ -351,6 +373,8 @@ public class BuscadorRutas {
         return alternativas;
     }
 
+    // detectarZonasAisladas()
+    // O(V² * L)
     public ArrayList<ArrayList<Vertice>> detectarZonasAisladas() {
         ArrayList<ArrayList<Vertice>> zonas = new ArrayList<>();
         HashSet<Vertice> visitados = new HashSet<>();
@@ -397,6 +421,8 @@ public class BuscadorRutas {
         return zonas;
     }
 
+    // VerticeDistancia()
+    // Complejidad temporal: O(1)
     private static class VerticeDistancia {
         Vertice vertice;
         double distancia;

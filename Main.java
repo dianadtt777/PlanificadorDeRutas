@@ -1,6 +1,8 @@
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 public class Main {
+    // Main
+    // Complejidad temporal: O(1)
    public static void main(String[] args) {
         // Se mantiene exactamente la misma inicialización de tu grafo original
         Grafo grafo = new Grafo(true);

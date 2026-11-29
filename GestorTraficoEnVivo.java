@@ -16,11 +16,15 @@ public class GestorTraficoEnVivo {
     // Guarda el tiempo original de cada calle.
     private HashMap<Lado, Double> tiemposBase = new HashMap<>();
 
+    // Constructor
+    // Complejidad temporal: O(1)
     public GestorTraficoEnVivo(Grafo grafo, BuscadorRutas buscador) {
         this.grafo = grafo;
         this.buscador = buscador;
     }
 
+    // iniciarSimulacion()
+    // Complejidad temporal: O(V * L + L log L), donde V representa a los vértices y L a las aristas
     public void iniciarSimulacion(Vertice origen, Vertice destino, int intervaloSegundos) {
 
         if (activo) {
@@ -117,6 +121,8 @@ public class GestorTraficoEnVivo {
         }, 0, intervaloSegundos, TimeUnit.SECONDS);
     }
 
+    // detenerSimulacion()
+    // Complejidad temporal: O(L)
     public void detenerSimulacion() {
 
         if (!activo) {
@@ -148,6 +154,8 @@ public class GestorTraficoEnVivo {
         System.out.println("Se restauraron los tiempos originales de las calles.");
     }
 
+    // estaActivo()
+    // Complejidad temporal: O(1)
     public boolean estaActivo() {
         return activo;
     }

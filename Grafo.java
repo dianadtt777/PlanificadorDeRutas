@@ -13,7 +13,8 @@ public class Grafo {
     private ArrayList<Vertice> vertices;
     private ArrayList<Lado> lados;
 
-    // O(1)
+    // Constructor
+    // Complejidad temporal: O(1)
     public Grafo(Boolean orientado) {
         this.orientado = orientado;
         this.vertices = new ArrayList<>();
@@ -21,7 +22,8 @@ public class Grafo {
     }
 
 
-
+    // cargarVertices()
+    // Complejidad temporal: O(V), donde V son los vértices
     public boolean cargarVertices(String ruta) {
         ArrayList<Vertice> nuevosVertices = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -121,7 +123,8 @@ public class Grafo {
 
 
 
-
+    // cargarLados()
+    // Complejidad temporal: O(V * L), donde V son los vértices y L las aristas
     public boolean cargarLados(String ruta) {
         ArrayList<Lado> nuevosLados = new ArrayList<>();
         Set<String> conexiones = new HashSet<>();
@@ -246,8 +249,8 @@ public class Grafo {
         return true;
     }
 
-
-
+    // reemplazarDesde()
+    // Complejidad temporal: O(V + L), donde V son los vértices y L las aristas
     public synchronized void reemplazarDesde(Grafo otro) {
         if (otro == null || otro == this) {
             return;
@@ -263,8 +266,8 @@ public class Grafo {
     }
 
 
-
-    // O(V): donde V representa la cantidad de vértices
+    // obtGrado()
+    // Complejidad temporal: O(V), donde V representa la cantidad de vértices
     public int obtGrado() {
         int mayor = 0;
 
@@ -277,12 +280,14 @@ public class Grafo {
         return mayor;
     }
 
-    // O(1)
+    // esOrientado()
+    // Complejidad temporal: O(1)
     public Boolean esOrientado() {
         return orientado;
     }
 
-    // O(L): donde L representa la cantidad de lados
+    // esSimple()
+    // Complejidad Temporal: O(L), donde L representa la cantidad de lados
     public Boolean esSimple() {
         for (Lado lado : lados) {
             if (lado.obtVInicial() == lado.obtVTerminal()) {
@@ -293,8 +298,8 @@ public class Grafo {
         return true;
     }
 
-    // O(V)
-
+    // agregarVertice()
+    // Complejidad temporal: O(V), donde V son los vértices
     public void agregarVertice(Vertice v) {
         if (obtenerVerticePorId(v.obtId()) != null) {
             return;
@@ -304,7 +309,8 @@ public class Grafo {
     }
 
 
-    // O(V + L)
+    // suprimirVertice()
+    // Complejidad temporal: O(V + L), donde V son los vértices y L las aristas
     public void suprimirVertice(Vertice v) {
         if (vertices.contains(v)) {
             Iterator<Lado> it = lados.iterator();
@@ -327,7 +333,8 @@ public class Grafo {
         return;
     }
 
-    // O(V + L)
+    // agregarLado()
+    // Complejidad temporal: O(V + L), donde V son los vértices y L las aristas
     public void agregarLado(Vertice inicial, Vertice terminal,
             double distancia, double tiempo, double costo) {
 
@@ -364,7 +371,8 @@ public class Grafo {
         terminal.incGradoInt();
     }
 
-    // O(L)
+    // suprimirLado()
+    // Complejidad temporal: O(L), donde L son las aristas
     public Boolean suprimirLado(Vertice inicial, Vertice terminal) {
         Iterator<Lado> it = lados.iterator();
 
@@ -385,6 +393,8 @@ public class Grafo {
         return false;
     }
 
+    // cerrarLado()
+    // Complejidad temporal: O(L), donde L son las aristas
     public boolean cerrarLado(Vertice inicial, Vertice terminal) {
         for (Lado lado : lados) {
             Vertice v1 = lado.obtVInicial();
@@ -399,6 +409,8 @@ public class Grafo {
         return false;
     }
 
+    // abrirLado()
+    // Complejidad temporal: O(L)
     public boolean abrirLado(Vertice inicial, Vertice terminal) {
         for (Lado lado : lados) {
             Vertice v1 = lado.obtVInicial();
@@ -413,7 +425,8 @@ public class Grafo {
         return false;
     }
 
-    // O(L)
+    // sonAdyacentes()
+    // Complejidad temporal: O(L)
     public Boolean sonAdyacentes(Vertice inicial, Vertice terminal) {
         for (Lado lado : lados) {
             Vertice v1 = lado.obtVInicial();
@@ -434,7 +447,8 @@ public class Grafo {
         return false;
     }
 
-    // O(V)
+    // obtGradoVertice()
+    // Complejidad temporal: O(V)
     public int obtGradoVertice(Vertice v) {
         for (Vertice vertice : vertices) {
             if (vertice == v) {
@@ -445,7 +459,8 @@ public class Grafo {
         return 0;
     }
 
-    // O(V)
+    // obtGradoIntVertice()
+    // Complejidad temporal: O(V)
     public int obtGradoIntVertice(Vertice v) {
         for (Vertice vertice : vertices) {
             if (vertice == v) {
@@ -456,7 +471,8 @@ public class Grafo {
         return 0;
     }
 
-    // O(V)
+    // obtGradoExtVertice()
+    // Complejidad temporal: O(V)
     public int obtGradoExtVertice(Vertice v) {
         for (Vertice vertice : vertices) {
             if (vertice == v) {
@@ -467,6 +483,8 @@ public class Grafo {
         return 0;
     }
 
+    // obtenerVerticesPorId()
+    // Complejidad temporal: O(V)
     public Vertice obtenerVerticePorId(String idString) {
         for (Vertice vertice : vertices) {
             String id = vertice.obtId();
@@ -479,10 +497,13 @@ public class Grafo {
         return null;
     }
 
+    // obtenerVertices()
+    // Complejidad temporal: O(V)
     public ArrayList<Vertice> obtenerVertices() {
         return new ArrayList<>(vertices);
     }
-
+    // obtenerLado()
+    // Complejidad temporal: O(L)
     public Lado obtenerLado(Vertice inicial, Vertice terminal) {
         for (Lado lado : lados) {
             Vertice v1 = lado.obtVInicial();
@@ -496,14 +517,19 @@ public class Grafo {
         return null;
     }
 
+    // obtenerCantidadVertices()
+    // Complejidad temporal: O(1)
     public int obtenerCantidadVertices() {
         return vertices.size();
     }
-
+    // obtenerCantidadLados()
+    // Complejidad temporal: O(1)
     public int obtenerCantidadLados() {
         return lados.size();
     }
 
+    // obtenerLadosSalientes()
+    // Complejidad temporal: O(L)
     public ArrayList<Lado> obtenerLadosSalientes(Vertice actual) {
         ArrayList<Lado> salientes = new ArrayList<>();
 
@@ -522,6 +548,8 @@ public class Grafo {
         return salientes;
     }
 
+    // obtenerTodosLosLadosSalientes()
+    // Complejidad temporal: O(L)
     public ArrayList<Lado> obtenerTodosLosLadosSalientes(Vertice actual) {
         ArrayList<Lado> salientes = new ArrayList<>();
 
@@ -535,10 +563,14 @@ public class Grafo {
     }
 
 
+    // obtenerLadosSalientesSeguro()
+    // Complejidad temporal: O(L)
     public synchronized ArrayList<Lado> obtenerLadosSalientesSeguro(Vertice actual) {
         return obtenerLadosSalientes(actual);
     }
 
+    // cerrarVertice()
+    // Complejidad temporal: O(V)
     public boolean cerrarVertice(String id) {
         Vertice vertice = obtenerVerticePorId(id);
 
@@ -550,6 +582,8 @@ public class Grafo {
         return true;
     }
 
+    // abrirVertice()
+    // Complejidad temporal: O(V)
     public boolean abrirVertice(String id) {
         Vertice vertice = obtenerVerticePorId(id);
 
