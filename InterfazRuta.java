@@ -38,7 +38,7 @@ public class InterfazRuta extends JFrame {
         DIJKSTRA("Ruta óptima(Dijkstra)"),
         A_ESTRELLA("Ruta óptima heurística geográfica(A*)"),
         BFS("Menos transbordos(BFS)"),
-        DFS_MAS_LARGO("Camino más largo(DFS)");
+        DFS_MAS_LARGO("Búsqueda en profundidad (DFS)");
 
         private final String etiqueta;
 
