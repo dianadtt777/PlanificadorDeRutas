@@ -38,7 +38,13 @@ public class InterfazRuta extends JFrame {
     private enum Algoritmo {
         DIJKSTRA("Dijkstra"),
         A_ESTRELLA("A* (A-Estrella)"),
-        BFS("BFS (Menos transbordos)");
+        BFS("Búsqueda por amplitud (BFS)"),
+        DFS("Búsqueda por profundidad (DFS)");
+
+        // BFS y DFS recorren por cantidad de tramos: no usan distancia/tiempo/costo
+        boolean ignoraCriterio() {
+            return this == BFS || this == DFS;
+        }
 
         private final String etiqueta;
 
@@ -88,6 +94,7 @@ public class InterfazRuta extends JFrame {
     private static final Color COLOR_CERRADA = new Color(220, 53, 69);
     private static final Color COLOR_PARCIAL = new Color(255, 140, 0);
     private static final Color COLOR_RUTA = new Color(33, 118, 255);
+    private static final Color COLOR_RUTA_ALTERNATIVA = new Color(255, 140, 0);
     private static final Color COLOR_ORIGEN = new Color(40, 167, 69);
     private static final Color COLOR_DESTINO = new Color(142, 68, 173);
     private static final Color COLOR_EN_RUTA = new Color(255, 193, 7);
@@ -112,6 +119,7 @@ public class InterfazRuta extends JFrame {
 
     // --- Estado visual ---
     private List<Vertice> rutaActual = new ArrayList<>();
+    private List<List<Vertice>> rutasAlternativasActuales = new ArrayList<>();
     private final List<Calle> calles = new ArrayList<>();
     private final Map<Lado, Double> tiemposOriginales = new HashMap<>();
     private double minLat, maxLat, minLon, maxLon;
@@ -136,7 +144,6 @@ public class InterfazRuta extends JFrame {
     private JButton btnAlternativas;
     private JButton btnComparar;
     private JButton btnTrafico;
-    private JCheckBox chkAmbosSentidos;
     private JCheckBox chkTiempos;
     private Timer timerRefrescoMapa;
 
@@ -248,8 +255,6 @@ public class InterfazRuta extends JFrame {
         // 3. Incidencias y análisis
         JPanel pHerramientas = new JPanel(new GridLayout(5, 1, 5, 6));
         pHerramientas.setBorder(new TitledBorder("3. Incidencias y Análisis"));
-        chkAmbosSentidos = new JCheckBox("Aplicar a ambos sentidos", true);
-
         JButton btnCerrarCalle = new JButton("Bloquear Calle (Origen - Destino)");
         btnCerrarCalle.addActionListener(e -> accionCambiarEstadoCalle(false));
 
@@ -262,7 +267,6 @@ public class InterfazRuta extends JFrame {
         btnComparar = new JButton("Comparar Dijkstra vs A*");
         btnComparar.addActionListener(e -> accionCompararAlgoritmos());
 
-        pHerramientas.add(chkAmbosSentidos);
         pHerramientas.add(btnCerrarCalle);
         pHerramientas.add(btnAbrirCalle);
         pHerramientas.add(btnZonas);
@@ -391,6 +395,7 @@ public class InterfazRuta extends JFrame {
         this.gestorTrafico = new GestorTraficoEnVivo(nuevo, buscador);
 
         rutaActual = new ArrayList<>();
+        rutasAlternativasActuales.clear();
         ultimoOrigen = null;
         ultimoDestino = null;
         ultimoAlgoritmo = null;
@@ -477,8 +482,9 @@ public class InterfazRuta extends JFrame {
         ultimoAlgoritmo = algoritmo;
         ultimoCriterio = criterio;
 
+        rutasAlternativasActuales.clear();
         rutaActual = calcularRuta(origen, destino, algoritmo, criterio);
-        String etiqueta = algoritmo == Algoritmo.BFS ? algoritmo.toString() : algoritmo + " (" + criterio + ")";
+        String etiqueta = algoritmo.ignoraCriterio() ? algoritmo.toString() : algoritmo + " (" + criterio + ")";
         mostrarResumenRuta(rutaActual, etiqueta);
         panelMapa.repaint();
     }
@@ -491,6 +497,8 @@ public class InterfazRuta extends JFrame {
             switch (algoritmo) {
                 case A_ESTRELLA:
                     return buscador.aEstrella(origen, destino, criterio);
+                case DFS:
+                    return buscador.dfs(origen, destino);
                 case BFS:
                     return buscador.bfs(origen, destino);
                 case DIJKSTRA:
@@ -522,6 +530,7 @@ public class InterfazRuta extends JFrame {
 
         if (alternativas.isEmpty()) {
             System.out.println("No se encontraron rutas disponibles.");
+            rutasAlternativasActuales.clear();
             rutaActual = new ArrayList<>();
             panelMapa.repaint();
             return;
@@ -536,36 +545,36 @@ public class InterfazRuta extends JFrame {
         ultimoDestino = destino;
         ultimoAlgoritmo = Algoritmo.DIJKSTRA; // las alternativas se calculan con Dijkstra
         ultimoCriterio = criterio;
+        rutasAlternativasActuales = new ArrayList<>(alternativas);
         rutaActual = alternativas.get(0);
         panelMapa.repaint();
     }
 
     // O(V·L)
-    /**  Cierra/abre la calle (en uno o ambos sentidos) y recalcula la ruta mostrada. */
+    /** Cierra/abre la calle completa y recalcula la ruta mostrada. */
     private void accionCambiarEstadoCalle(boolean abrir) {
         if (!validarSeleccion()) return;
         Vertice origen = (Vertice) comboOrigen.getSelectedItem();
         Vertice destino = (Vertice) comboDestino.getSelectedItem();
-        boolean ambos = chkAmbosSentidos.isSelected();
 
         boolean exito;
         synchronized (grafo) {
             boolean ida = abrir ? grafo.abrirLado(origen, destino) : grafo.cerrarLado(origen, destino);
-            boolean vuelta = ambos && (abrir ? grafo.abrirLado(destino, origen) : grafo.cerrarLado(destino, origen));
+            boolean vuelta = abrir ? grafo.abrirLado(destino, origen) : grafo.cerrarLado(destino, origen);
             exito = ida || vuelta;
         }
 
         if (!exito) {
             JOptionPane.showMessageDialog(this,
-                    "No existe una calle directa entre los nodos seleccionados"
-                            + (ambos ? "." : " en ese sentido (prueba activando \"ambos sentidos\")."),
+                    "No existe una calle entre los nodos seleccionados.",
                     "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        System.out.println((abrir ? "Calle HABILITADA" : "Calle BLOQUEADA") + " entre "
-                + origen.obtId() + " y " + destino.obtId() + (ambos ? " (ambos sentidos)." : "."));
+        System.out.println((abrir ? "Calle HABILITADA" : "Calle BLOQUEADA") + " completamente entre "
+                + origen.obtId() + " y " + destino.obtId() + ".");
 
+        rutasAlternativasActuales.clear();
         recalcularRutaVigente();
         panelMapa.repaint();
     }
@@ -723,7 +732,8 @@ public class InterfazRuta extends JFrame {
     /**  Habilita o deshabilita controles según el estado de la aplicación. */
     private void actualizarControles() {
         boolean simulando = gestorTrafico != null && gestorTrafico.estaActivo();
-        boolean esBfs = comboAlgoritmo.getSelectedItem() == Algoritmo.BFS;
+        Algoritmo seleccionado = (Algoritmo) comboAlgoritmo.getSelectedItem();
+        boolean esBfs = seleccionado != null && seleccionado.ignoraCriterio();
 
         comboOrigen.setEnabled(!simulando);
         comboDestino.setEnabled(!simulando);
@@ -897,7 +907,21 @@ public class InterfazRuta extends JFrame {
                     }
                 }
 
-                // 2. Ruta resaltada
+                // 2. Rutas alternativas (excepto la principal)
+                g2.setColor(COLOR_RUTA_ALTERNATIVA);
+                g2.setStroke(TRAZO_RUTA);
+                for (int r = 1; r < rutasAlternativasActuales.size(); r++) {
+                    List<Vertice> alternativa = rutasAlternativasActuales.get(r);
+                    for (int i = 0; i < alternativa.size() - 1; i++) {
+                        Point p1 = pos.get(alternativa.get(i));
+                        Point p2 = pos.get(alternativa.get(i + 1));
+                        if (p1 != null && p2 != null) {
+                            g2.drawLine(p1.x, p1.y, p2.x, p2.y);
+                        }
+                    }
+                }
+
+                // 3. Ruta principal resaltada
                 if (rutaActual.size() > 1) {
                     g2.setColor(COLOR_RUTA);
                     g2.setStroke(TRAZO_RUTA);
@@ -910,7 +934,7 @@ public class InterfazRuta extends JFrame {
                     }
                 }
 
-                // 3. Tiempos (una etiqueta por calle) 
+                // 4. Tiempos (una etiqueta por calle) 
                 if (chkTiempos.isSelected()) {
                     g2.setFont(FUENTE_ETIQUETA);
                     for (Calle c : calles) {
@@ -921,7 +945,7 @@ public class InterfazRuta extends JFrame {
                 }
             }
 
-            // 4. Nodos
+            // 5. Nodos
             g2.setFont(FUENTE_NODO);
             for (Vertice v : vertices) {
                 Point p = pos.get(v);
@@ -995,7 +1019,8 @@ public class InterfazRuta extends JFrame {
                 {COLOR_ABIERTA, "Calle abierta", 0},
                 {COLOR_CERRADA, "Calle cerrada (ambos sentidos)", 1},
                 {COLOR_PARCIAL, "Cerrada en un sentido", 1},
-                {COLOR_RUTA, "Ruta calculada", 2},
+                {COLOR_RUTA, "Ruta principal", 2},
+                {COLOR_RUTA_ALTERNATIVA, "Rutas alternativas", 2},
                 {COLOR_ORIGEN, "Origen", 3},
                 {COLOR_DESTINO, "Destino", 3}
             };
