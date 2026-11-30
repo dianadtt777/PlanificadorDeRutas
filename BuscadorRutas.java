@@ -42,7 +42,7 @@ public class BuscadorRutas {
     }
 
     // bfs()
-    // Complejidad temporal: O(V * L), donde V representa a los vértices y L a los lados
+    // Complejidad temporal: O(V + L)
     public ArrayList<Vertice> bfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
         if (!verticesValidos(origen, destino)) {
@@ -92,7 +92,7 @@ public class BuscadorRutas {
     }
 
     // dfs()
-    // Compejidad temporal: O(V * L), donde V representa a los vértices y L a los lados
+    // Complejidad temporal: O(V + L)
     public ArrayList<Vertice> dfs(Vertice origen, Vertice destino) {
         ArrayList<Vertice> ruta = new ArrayList<>();
         if (!verticesValidos(origen, destino)) {
@@ -138,6 +138,69 @@ public class BuscadorRutas {
         Collections.reverse(ruta);
 
         return ruta;
+    }
+
+    // dfsCaminoMasLargo()
+    // Busca el camino simple más largo (sin repetir vértices) mediante DFS con backtracking.
+    // Complejidad temporal: O(V!) en el peor caso en grafos densos
+    public ArrayList<Vertice> dfsCaminoMasLargo(Vertice origen, Vertice destino, CriterioRuta criterio) {
+        ArrayList<Vertice> mejorRuta = new ArrayList<>();
+        if (!verticesValidos(origen, destino)) {
+            return mejorRuta;
+        }
+
+        Set<Vertice> enCamino = new HashSet<>();
+        ArrayList<Vertice> rutaActual = new ArrayList<>();
+        enCamino.add(origen);
+        rutaActual.add(origen);
+
+        double[] mejorValor = {-1.0};
+        buscarCaminoMasLargoDFS(origen, destino, criterio, enCamino, rutaActual, 0.0, mejorValor, mejorRuta);
+        return mejorRuta;
+    }
+
+    private void buscarCaminoMasLargoDFS(
+            Vertice actual,
+            Vertice destino,
+            CriterioRuta criterio,
+            Set<Vertice> enCamino,
+            ArrayList<Vertice> rutaActual,
+            double pesoAcumulado,
+            double[] mejorValor,
+            ArrayList<Vertice> mejorRuta
+    ) {
+        if (actual == destino) {
+            if (pesoAcumulado > mejorValor[0]) {
+                mejorValor[0] = pesoAcumulado;
+                mejorRuta.clear();
+                mejorRuta.addAll(rutaActual);
+            }
+            return;
+        }
+
+        for (Lado lado : grafo.obtenerLadosSalientes(actual)) {
+            Vertice siguiente = lado.obtVTerminal();
+            if (enCamino.contains(siguiente)) {
+                continue;
+            }
+            double peso = obtenerPesoLado(lado, criterio);
+            enCamino.add(siguiente);
+            rutaActual.add(siguiente);
+
+            buscarCaminoMasLargoDFS(
+                    siguiente,
+                    destino,
+                    criterio,
+                    enCamino,
+                    rutaActual,
+                    pesoAcumulado + peso,
+                    mejorValor,
+                    mejorRuta
+            );
+
+            rutaActual.remove(rutaActual.size() - 1);
+            enCamino.remove(siguiente);
+        }
     }
 
     // obtenerPesoLado()
@@ -330,7 +393,6 @@ public class BuscadorRutas {
         return 6371 * c;
     }
 
-
     // obtenerRutasAlternativas()
     // Complejidad temporal: O(V² * L + V * L log L + V³)
     public ArrayList<ArrayList<Vertice>> obtenerRutasAlternativas(Vertice origen, Vertice destino, CriterioRuta criterio) {
@@ -395,7 +457,6 @@ public class BuscadorRutas {
                 Vertice actual = cola.poll();
                 zonaActual.add(actual);
 
-                // Revisar calles salientes.
                 for (Lado lado : grafo.obtenerLadosSalientes(actual)) {
                     Vertice vecino = lado.obtVTerminal();
 
@@ -404,7 +465,6 @@ public class BuscadorRutas {
                     }
                 }
 
-                // Revisar calles entrantes.
                 for (Vertice posibleOrigen : vertices) {
                     for (Lado lado : grafo.obtenerLadosSalientes(posibleOrigen)) {
                         if (lado.obtVTerminal() == actual
