@@ -218,6 +218,7 @@ public class InterfazRuta extends JFrame {
                 "Dijkstra: óptimo sin heurística. A*: óptimo con heurística en distancia. BFS: menos tramos. DFS: camino más largo."
         );
         comboCriterio = new JComboBox<>(BuscadorRutas.CriterioRuta.values());
+        comboCriterio.addActionListener(e -> repintarMapa());
 
         pCampos.add(new JLabel("Origen:"));
         pCampos.add(comboOrigen);
@@ -953,7 +954,7 @@ public class InterfazRuta extends JFrame {
                         Point pa = pos.get(c.a);
                         Point pb = pos.get(c.b);
                         if (pa != null && pb != null) {
-                            dibujarEtiqueta(g2, textoTiempo(c), (pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
+                            dibujarEtiqueta(g2, textoPeso(c), (pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
                         }
                     }
                 }
@@ -990,17 +991,50 @@ public class InterfazRuta extends JFrame {
             dibujarLeyenda(g2);
         }
 
-        private String textoTiempo(Calle c) {
+        private double valorPorCriterio(Lado lado, BuscadorRutas.CriterioRuta criterio) {
+            if (criterio == null) {
+                return lado.obtTiempo();
+            }
+            switch (criterio) {
+                case DISTANCIA:
+                    return lado.obtDistancia();
+                case COSTO:
+                    return lado.obtCosto();
+                case TIEMPO:
+                default:
+                    return lado.obtTiempo();
+            }
+        }
+
+        private String formatearValorCriterio(double valor, BuscadorRutas.CriterioRuta criterio) {
+            if (criterio == null) {
+                return String.format("%.1f min", valor);
+            }
+            switch (criterio) {
+                case DISTANCIA:
+                    return String.format("%.2f km", valor);
+                case COSTO:
+                    return String.format("$%.2f", valor);
+                case TIEMPO:
+                default:
+                    return String.format("%.1f min", valor);
+            }
+        }
+
+        private String textoPeso(Calle c) {
+            BuscadorRutas.CriterioRuta criterio =
+                    comboCriterio != null ? (BuscadorRutas.CriterioRuta) comboCriterio.getSelectedItem()
+                                         : BuscadorRutas.CriterioRuta.TIEMPO;
             if (c.ab != null && c.ba != null) {
-                double t1 = c.ab.obtTiempo();
-                double t2 = c.ba.obtTiempo();
-                if (Math.abs(t1 - t2) < 0.05) {
-                    return String.format("%.1f min", t1);
+                double v1 = valorPorCriterio(c.ab, criterio);
+                double v2 = valorPorCriterio(c.ba, criterio);
+                if (Math.abs(v1 - v2) < 0.01) {
+                    return formatearValorCriterio(v1, criterio);
                 }
-                return String.format("%.1f / %.1f min", t1, t2);
+                return formatearValorCriterio(v1, criterio) + " / " + formatearValorCriterio(v2, criterio);
             }
             Lado unico = c.ab != null ? c.ab : c.ba;
-            return String.format("%.1f min", unico.obtTiempo());
+            return formatearValorCriterio(valorPorCriterio(unico, criterio), criterio);
         }
 
         private void dibujarEtiqueta(Graphics2D g2, String texto, int cx, int cy) {
