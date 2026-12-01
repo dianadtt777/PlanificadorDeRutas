@@ -1,7 +1,4 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -25,12 +22,10 @@ import java.util.Set;
 /**
  * Interfaz gráfica del planificador de rutas.
  *
- *
  * Los comentarios // O(...) sobre cada método indican su complejidad en el peor caso, donde:
  *   V = cantidad de vértices, L = cantidad de lados,
  *   n = tamaño del texto que maneja la bitácora (bytes o caracteres).
- * Incluyen el costo de las llamadas a Grafo y BuscadorRutas (por ejemplo,
- * obtenerLadosSalientes recorre todos los lados: O(L)).
+ * Incluyen el costo de las llamadas a Grafo y BuscadorRutas.
  */
 public class InterfazRuta extends JFrame {
 
@@ -63,6 +58,14 @@ public class InterfazRuta extends JFrame {
             this.b = b;
         }
 
+        boolean abAbierta() {
+            return ab != null && ab.obtEstado();
+        }
+
+        boolean baAbierta() {
+            return ba != null && ba.obtEstado();
+        }
+
         int sentidosExistentes() {
             return (ab != null ? 1 : 0) + (ba != null ? 1 : 0);
         }
@@ -75,7 +78,6 @@ public class InterfazRuta extends JFrame {
 
     private static final Color COLOR_ABIERTA = new Color(180, 185, 190);
     private static final Color COLOR_CERRADA = new Color(220, 53, 69);
-    private static final Color COLOR_PARCIAL = new Color(255, 140, 0);
     private static final Color COLOR_RUTA = new Color(33, 118, 255);
     private static final Color COLOR_ALTERNATIVA = new Color(46, 204, 113);
     private static final Color COLOR_ORIGEN = new Color(40, 167, 69);
@@ -88,7 +90,7 @@ public class InterfazRuta extends JFrame {
     private static final BasicStroke TRAZO_ALTERNATIVA =
             new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0f, new float[]{10f, 6f}, 0f);
     private static final BasicStroke TRAZO_PUNTEADO =
-            new BasicStroke(2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0f, new float[]{6f}, 0f);
+            new BasicStroke(2.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_BEVEL, 0f, new float[]{6f, 4f}, 0f);
 
     private static final Font FUENTE_ETIQUETA = new Font("SansSerif", Font.PLAIN, 10);
     private static final Font FUENTE_NODO = new Font("SansSerif", Font.BOLD, 11);
@@ -417,6 +419,10 @@ public class InterfazRuta extends JFrame {
         panelMapa.repaint();
     }
 
+    /**
+     * Carga todos los lados (abiertos y cerrados) para que una calle cerrada
+     * en uno o ambos sentidos siempre se mantenga visible en el mapa.
+     */
     private void construirCacheDeCalles() {
         calles.clear();
         tiemposOriginales.clear();
@@ -431,8 +437,11 @@ public class InterfazRuta extends JFrame {
                 mnLon = Math.min(mnLon, u.obtLongitud());
                 mxLon = Math.max(mxLon, u.obtLongitud());
 
-                for (Lado lado : grafo.obtenerLadosSalientes(u)) {
+                for (Lado lado : grafo.obtenerTodosLosLadosSalientes(u)) {
                     Vertice v = lado.obtVTerminal();
+                    if (v == null) {
+                        continue;
+                    }
                     boolean uPrimero = u.obtId().compareTo(v.obtId()) <= 0;
                     Vertice a = uPrimero ? u : v;
                     Vertice b = uPrimero ? v : u;
@@ -780,7 +789,8 @@ public class InterfazRuta extends JFrame {
                 super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 if (value instanceof Vertice) {
                     Vertice v = (Vertice) value;
-                    setText(v.obtId() + " - " + v.obtNombre());
+                    String sufijo = v.estaAbierto() ? "" : " [CERRADO]";
+                    setText(v.obtId() + " - " + v.obtNombre() + sufijo);
                 }
                 return this;
             }
@@ -881,31 +891,31 @@ public class InterfazRuta extends JFrame {
             Vertice destinoSel = (Vertice) comboDestino.getSelectedItem();
 
             synchronized (grafo) {
+                // 1. Calles: cerradas en todos sus sentidos -> rojo punteado; abiertas -> gris normal
                 for (Calle c : calles) {
                     Point pa = pos.get(c.a);
                     Point pb = pos.get(c.b);
+                    if (pa == null || pb == null) {
+                        continue;
+                    }
                     int cerrados = c.sentidosCerrados();
                     int existentes = c.sentidosExistentes();
+                    boolean totalmenteCerrada = existentes > 0 && cerrados == existentes;
 
-                    Color color;
-                    BasicStroke trazo;
-                    if (cerrados == 0) {
-                        color = COLOR_ABIERTA;
-                        trazo = TRAZO_NORMAL;
-                    } else if (cerrados == existentes) {
-                        color = COLOR_CERRADA;
-                        trazo = TRAZO_PUNTEADO;
-                    } else {
-                        color = COLOR_PARCIAL;
-                        trazo = TRAZO_PUNTEADO;
-                    }
+                    Color color = totalmenteCerrada ? COLOR_CERRADA : COLOR_ABIERTA;
+                    BasicStroke trazo = totalmenteCerrada ? TRAZO_PUNTEADO : TRAZO_NORMAL;
+
                     g2.setColor(color);
                     g2.setStroke(trazo);
                     g2.drawLine(pa.x, pa.y, pb.x, pb.y);
 
-                    if (existentes == 1) {
-                        boolean vaDeAaB = c.ab != null;
-                        dibujarFlecha(g2, vaDeAaB ? pa : pb, vaDeAaB ? pb : pa, color);
+                    // Solo marca dirección cuando únicamente un sentido está abierto/disponible
+                    boolean abDisp = c.abAbierta();
+                    boolean baDisp = c.baAbierta();
+                    if (abDisp && !baDisp) {
+                        dibujarFlecha(g2, pa, pb, color);
+                    } else if (baDisp && !abDisp) {
+                        dibujarFlecha(g2, pb, pa, color);
                     }
                 }
 
@@ -942,16 +952,23 @@ public class InterfazRuta extends JFrame {
                     for (Calle c : calles) {
                         Point pa = pos.get(c.a);
                         Point pb = pos.get(c.b);
-                        dibujarEtiqueta(g2, textoTiempo(c), (pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
+                        if (pa != null && pb != null) {
+                            dibujarEtiqueta(g2, textoTiempo(c), (pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
+                        }
                     }
                 }
             }
 
+            // 4. Nodos / Cruces: los inhabilitados (!v.estaAbierto()) van en rojo
             g2.setFont(FUENTE_NODO);
             for (Vertice v : vertices) {
                 Point p = pos.get(v);
+                boolean cerrado = !v.estaAbierto();
+
                 Color relleno;
-                if (v == origenSel) {
+                if (cerrado) {
+                    relleno = COLOR_CERRADA;
+                } else if (v == origenSel) {
                     relleno = COLOR_ORIGEN;
                 } else if (v == destinoSel) {
                     relleno = COLOR_DESTINO;
@@ -960,11 +977,13 @@ public class InterfazRuta extends JFrame {
                 } else {
                     relleno = COLOR_NODO;
                 }
+
                 g2.setColor(relleno);
                 g2.fillOval(p.x - 8, p.y - 8, 16, 16);
                 g2.setColor(Color.BLACK);
                 g2.setStroke(new BasicStroke(1.5f));
                 g2.drawOval(p.x - 8, p.y - 8, 16, 16);
+                g2.setColor(cerrado ? COLOR_CERRADA : Color.BLACK);
                 g2.drawString(v.obtId(), p.x + 10, p.y + 4);
             }
 
@@ -1015,7 +1034,8 @@ public class InterfazRuta extends JFrame {
                 {COLOR_RUTA, "Ruta principal", 2},
                 {COLOR_ALTERNATIVA, "Caminos alternos", 4},
                 {COLOR_ORIGEN, "Origen", 3},
-                {COLOR_DESTINO, "Destino", 3}
+                {COLOR_DESTINO, "Destino", 3},
+                {COLOR_CERRADA, "Cruce cerrado", 3}
             };
             int x = 15;
             int y = getHeight() - 15 - filas.length * 16;
